@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>益循員工選單</title>
+<script src="config.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--g:#1f6f4c;--gd:#134832;--soft:#e9f0ea;--ink:#1d2621;--mut:#66726b;--line:#d9dfda;--red:#b3261e;--redd:#74160f;--bg:#f5f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:20px;margin:4px 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.mut{color:var(--mut);font-size:14px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;width:100%;min-height:48px;background:var(--g);color:#fff;box-shadow:3px 3px 0 var(--gd);cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--gd)}
+button:disabled{opacity:.45}
+button.gray{background:#e8ebe8;color:var(--ink);box-shadow:3px 3px 0 #b4bbb5}
+button.red{background:var(--red);box-shadow:3px 3px 0 var(--redd)}
+button.line{background:#fff;color:var(--g);border:2px solid var(--g)}
+button.big{font-size:20px;min-height:72px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.stack>*+*{margin-top:12px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+textarea{height:84px;resize:none}
+input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0}
+.bad{border-color:var(--red)!important;background:#fdf1f0}
+.pick button{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.pick button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0;padding-top:0}
+.item b{display:block}
+.tag{font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:#eceeec;float:right}
+.tag.ok{background:#dcefe3;color:#134832}.tag.no{background:#f9dedc;color:#74160f}
+.why{overflow-wrap:anywhere}
+.on2{outline:3px solid #1d2621;outline-offset:2px}.dim{opacity:.35}
+.spin{width:30px;height:30px;margin:28px auto;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+.box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;max-height:85vh;overflow:auto}
+.box h2{font-size:18px;margin:0 0 10px;text-align:center}.box p{margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.test{background:#fff3df;color:#7a4300;border-radius:10px;padding:6px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body><main><div class="test">試做版，資料都是測試，不算正式打卡</div><div id="app"><div class="spin"></div></div></main>
+<script>
+'use strict';
+var CFG = window.STAFF_CFG || {}, ME = null, app = document.getElementById('app'), layers = [];
+function el(tag, props, kids) {
+  var e = document.createElement(tag); props = props || {};
+  Object.keys(props).forEach(function (k) {
+    if (k === 'on') e.addEventListener('click', props.on); else if (k === 'cls') e.className = props.cls;
+    else if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]);
+  });
+  [].concat(kids || []).forEach(function (c) { if (c != null) e.append(c); }); return e;
+}
+function show() { app.replaceChildren.apply(app, arguments); window.scrollTo(0, 0); }
+function spin(t) { show(el('div', { cls: 'spin' }), el('p', { cls: 'mut', style: 'text-align:center', textContent: t || '' })); }
+/* 返回鍵先關最上層的視窗或表單 */
+function push(close) { layers.push(close); history.pushState({ n: layers.length }, ''); }
+window.addEventListener('popstate', function () { var f = layers.pop(); if (f) f(); });
+function back() { if (layers.length) history.back(); }
+function dialog(title, text, buttons, extra) {
+  return new Promise(function (done) {
+    var answer = null, mask = el('div', { cls: 'mask' });
+    var row = el('div', { cls: 'row' }, buttons.map(function (b) { return el('button', { cls: b.cls || '', textContent: b.t, on: function () { answer = b.v; back(); } }); }));
+    mask.append(el('div', { cls: 'box', role: 'dialog' }, [el('h2', { textContent: title }), text ? el('p', { textContent: text }) : null, extra, row]));
+    document.body.append(mask); push(function () { mask.remove(); done(answer); });
+  });
+}
+function tell(t, title) { return dialog(title || '提醒', t, [{ t: '確定', v: true }]); }
+function ask(title, t, yes, cls) { return dialog(title, t, [{ t: '取消', v: false, cls: 'gray' }, { t: yes, v: true, cls: cls || '' }]); }
+function newId() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2, 14)); }
+function api(action, data) {
+  var body = Object.assign({}, data, { action: action, token: liff.getAccessToken() });
+  var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 40000);
+  return fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctl.signal })
+    .then(function (r) { return r.json(); }, function () { return { ok: false, error: '網路異常，請再試一次', net: true }; })
+    .catch(function () { return { ok: false, error: '系統忙線，請再試一次', net: true }; })
+    .finally(function () { clearTimeout(timer); });
+}
+function dayText(d) { var p = d.split('-'); return +p[1] + '/' + +p[2] + '（' + '日一二三四五六'.charAt(new Date(d + 'T12:00:00Z').getUTCDay()) + '）'; }
+function reqText(r) {
+  if (r.type === '補卡') return r.kind + ' ' + r.start;
+  if (r.type === '加班') return r.start + '–' + (r.overnight ? '隔日 ' : '') + r.end;
+  return r.kind;
+}
+function head(t, onBack) { return el('div', {}, [onBack ? el('button', { cls: 'gray', style: 'width:auto;min-height:44px;padding:8px 16px;margin-bottom:12px', textContent: '返回', on: back }) : null, el('h1', { textContent: t })]); }
+
+/* 綁定 */
+function bindView() {
+  var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' }), p4 = el('input', { inputMode: 'numeric', maxLength: 4, id: 'p' });
+  var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.stores.map(function (s) { return el('option', { value: s, textContent: s }); })));
+  var go = el('button', { textContent: '送出', style: 'margin-top:20px', on: function () {
+    var ok = true;
+    [[name, !!name.value.trim()], [p4, /^\d{4}$/.test(p4.value)], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
+    if (!ok) return tell('請填好紅色的欄位');
+    go.disabled = true;
+    api('bind', { name: name.value, phone4: p4.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) start(); else tell(j.error); });
+  } });
+  show(head('第一次使用，請先綁定'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要做一次，主管核准後就能打卡。' }),
+    el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 'p', textContent: '手機末 4 碼' }), p4, el('label', { htmlFor: 's', textContent: '店別' }), store, go]));
+}
+function stateView() {
+  var t = { '待核准': '已送出，等主管核准。核准後再打開就能用。', '離職': '這個帳號已停用。' }[ME.state] || '目前不能使用，請問主管。';
+  var kids = [el('p', { textContent: t })];
+  if (ME.state === '退回') kids = [el('p', { textContent: '綁定資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: function () { ME.stores = ME.stores || CFG.stores; bindView(); } })];
+  show(head('益循員工選單'), el('div', { cls: 'card' }, kids));
+}
+
+/* 打卡 */
+function locate() {
+  return new Promise(function (ok) {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(function (p) { ok(p.coords); }, function () { ok(null); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+var CODES = { E1: 'GPS 訊號異常，請到窗邊或室外再試一次', E2: '不在允許打卡的範圍', E3: '還沒有設定你的打卡地點，請告訴主管', E4: '手機沒有回傳定位，請打開 LINE 的定位權限' };
+function punch(kind) {
+  ask(kind + '打卡', '會傳送你現在的定位和時間。', '確定' + kind).then(function (y) {
+    if (!y) return;
+    var id = newId(); spin('正在定位，請稍等');
+    locate().then(function (c) {
+      if (!c) { punchView(); return tell(CODES.E4 + '（E4）'); }
+      spin('正在打卡');
+      var data = { kind: kind, lat: c.latitude, lng: c.longitude, accuracy: c.accuracy, reqId: id };
+      function send(left) { return api('punch', data).then(function (j) { return j.net && left ? send(left - 1) : j; }); }   /* 同一個 reqId，重送不會變兩筆 */
+      send(1).then(function (j) {
+        punchView();
+        if (j.ok) tell(j.kind + '　' + j.time.slice(11, 16) + (j.site ? '\n' + j.site : ''), '打卡成功'); else tell(j.code ? CODES[j.code] + '（' + j.code + '）\n真的在店裡的話，請用補卡。' : j.error, '沒有打成功');
+      });
+    });
+  });
+}
+function punchView() {
+  var rec = el('div', { cls: 'card' }, el('div', { cls: 'spin' }));
+  show(head(ME.name + '，' + (ME.store || '')), el('div', { cls: 'card stack' }, [
+    el('button', { cls: 'big', textContent: '上班打卡', on: function () { punch('上班'); } }),
+    el('button', { cls: 'big line', textContent: '下班打卡', on: function () { punch('下班'); } }),
+    el('div', { cls: 'row' }, [['補卡', 1], ['加班', 1], ['誤餐', ME.meal]].filter(function (x) { return x[1]; }).map(function (x) { return el('button', { cls: 'gray', textContent: x[0], on: function () { applyView(x[0]); } }); }))
+  ]), rec);
+  api('mine').then(function (j) {
+    if (!j.ok) return rec.replaceChildren(el('p', { textContent: j.error }));
+    var a = j.punches.slice(0, 10).map(function (p) { return el('div', { cls: 'item' }, el('b', { textContent: dayText(p.time.slice(0, 10)) + ' ' + p.kind + ' ' + p.time.slice(11, 16) })); });
+    var b = j.requests.slice(0, 20).map(function (r) {
+      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (r.status === '通過' ? ' ok' : r.status === '退回' ? ' no' : ''), textContent: r.status }), el('b', { textContent: dayText(r.day) + ' ' + r.type }), el('div', { textContent: reqText(r) }),
+        r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null]);
+    });
+    rec.replaceChildren(el('p', { cls: 'mut', style: 'margin:0 0 10px', textContent: '我的打卡（只有自己看得到）' }), a.length ? el('div', {}, a) : el('p', { textContent: '還沒有紀錄' }),
+      el('p', { cls: 'mut', style: 'margin:18px 0 10px', textContent: '我的申請' }), b.length ? el('div', {}, b) : el('p', { textContent: '還沒有申請' }));
+  });
+}
+
+/* 補卡、加班、誤餐 */
+function timeSel(id) {
+  var o = [el('option', { value: '', textContent: '請選擇' })];
+  for (var h = 0; h < 24; h++) ['00', '30'].forEach(function (m) { var t = (h < 10 ? '0' : '') + h + ':' + m; o.push(el('option', { value: t, textContent: t })); });
+  return el('select', { id: id }, o);
+}
+function reasonBox(hint) { return el('textarea', { maxLength: 50, placeholder: hint }); }
+function applyView(type) {
+  var kind = '', day = el('input', { type: 'date', value: ME.today }), t1 = timeSel('t1'), t2 = timeSel('t2'), next = el('input', { type: 'checkbox' });
+  var why = reasonBox(type === '補卡' ? '例：忘記打卡、定位失敗、未帶手機' : '例：輪值晚班、人力支援'), kids = [], id = newId();
+  if (type === '補卡') {
+    var pick = el('div', { cls: 'row pick' }, ['上班', '下班'].map(function (k) { return el('button', { textContent: k, on: function (e) { kind = k; pick.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.currentTarget); b.classList.remove('bad'); }); } }); }));
+    kids.push(el('label', { textContent: '狀態' }), pick);
+  }
+  kids.push(el('label', { textContent: '日期' }), day);
+  if (type === '補卡') kids.push(el('label', { textContent: '時間' }), t1);
+  if (type === '加班') kids.push(el('div', { cls: 'row' }, [el('div', {}, [el('label', { textContent: '開始' }), t1]), el('div', {}, [el('label', { textContent: '結束' }), t2])]), el('label', { style: 'color:inherit;font-size:16px' }, [next, '跨日（隔天結束）']));
+  if (type === '誤餐') kids.push(el('p', { textContent: '餐別：午餐' })); else kids.push(el('label', { textContent: '原因（最多 50 字）' }), why);
+  var go = el('button', { style: 'margin-top:20px', textContent: '確認申請', on: function () {
+    var need = [[day, !!day.value]];
+    if (type !== '誤餐') need.push([t1, !!t1.value], [why, !!why.value.trim()]);
+    if (type === '加班') need.push([t2, !!t2.value]);
+    if (type === '補卡') pick.querySelectorAll('button').forEach(function (b) { need.push([b, !!kind]); });
+    var ok = true; need.forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
+    if (!ok) return tell('請填好紅色的欄位');
+    var d = { type: type, day: day.value, kind: kind, start: t1.value, end: t2.value, overnight: next.checked, reason: why.value, reqId: id };
+    ask('確認' + type, dayText(d.day) + '\n' + reqText({ type: type, kind: kind || '午餐', start: d.start, end: d.end, overnight: d.overnight }) + (d.reason ? '\n原因：' + d.reason : ''), '送出').then(function (y) {
+      if (!y) return; go.disabled = true;
+      api('apply', d).then(function (j) { go.disabled = false; if (!j.ok) return tell(j.error); tell('已送出，等主管審核。', '申請成功').then(function () { back(); }); });
+    });
+  } });
+  show(head(type + '申請', true), el('div', { cls: 'card' }, kids.concat(go)));
+  push(punchView);
+}
+
+/* 審核 */
+function reviewView() {
+  spin();
+  api('pending').then(function (j) {
+    if (!j.ok) return show(head('審核'), el('div', { cls: 'card', textContent: j.error }));
+    if (!j.items.length) return show(head('審核'), el('div', { cls: 'card', textContent: '目前沒有待審的申請。' }));
+    var picks = {}, draw = [], count = el('p', { style: 'text-align:center' }), send = el('button', { textContent: '送出', on: submit });
+    function refresh() {
+      var v = Object.keys(picks).filter(function (k) { return picks[k].result; }), n = v.filter(function (k) { return picks[k].result === '通過'; }).length;
+      count.textContent = '通過 ' + n + ' 筆，退回 ' + (v.length - n) + ' 筆，還沒選 ' + (j.items.length - v.length) + ' 筆'; send.disabled = !v.length; draw.forEach(function (f) { f(); });
+    }
+    var list = j.items.map(function (r) {
+      var p = picks[r.id] = { result: '', reason: '' };
+      var why = el('textarea', { maxLength: 50, placeholder: '退回原因（最多 50 字）', style: 'margin-top:12px', oninput: function () { p.reason = why.value; why.classList.remove('bad'); } }); p.box = why;
+      var no = el('button', { cls: 'red', textContent: '退回', on: function () { p.result = p.result === '退回' ? '' : '退回'; refresh(); } });
+      var ok = el('button', { textContent: '通過', on: function () { p.result = p.result === '通過' ? '' : '通過'; refresh(); } });
+      draw.push(function () { no.className = 'red' + (p.result === '退回' ? ' on2' : p.result ? ' dim' : ''); ok.className = p.result === '通過' ? 'on2' : p.result ? 'dim' : ''; why.hidden = p.result !== '退回'; });
+      return el('div', { cls: 'card' }, [el('b', { textContent: r.name + '（' + r.store + '）' }), el('div', { textContent: dayText(r.day) + ' ' + r.type + ' ' + reqText(r) }), r.reason ? el('div', { cls: 'mut why', textContent: '原因：' + r.reason }) : null, el('div', { cls: 'row', style: 'margin-top:12px' }, [no, ok]), why]);
+    });
+    function submit() {
+      var ds = Object.keys(picks).filter(function (k) { return picks[k].result; }).map(function (k) { return { id: k, result: picks[k].result, reason: picks[k].reason }; });
+      var miss = ds.filter(function (d) { return d.result === '退回' && !d.reason.trim(); });
+      if (miss.length) { miss.forEach(function (d) { picks[d.id].box.classList.add('bad'); }); picks[miss[0].id].box.scrollIntoView({ block: 'center' }); return tell('退回要寫原因'); }
+      ask('送出審核', count.textContent, '送出').then(function (y) {
+        if (!y) return; spin('正在送出');
+        api('review', { decisions: ds }).then(function (x) {
+          var bad = x.ok ? x.results.filter(function (r) { return r.status !== '完成'; }) : [];
+          reviewView(); tell(!x.ok ? x.error : '完成 ' + (x.results.length - bad.length) + ' 筆' + (bad.length ? '，' + bad.length + ' 筆沒有寫入（' + bad[0].status + '）' : ''), x.ok ? '審核結果' : '沒有送成功');
+        });
+      });
+    }
+    show.apply(null, [head('審核'), el('button', { cls: 'line', style: 'margin-bottom:14px', textContent: '全部選通過', on: function () { j.items.forEach(function (r) { picks[r.id].result = '通過'; }); refresh(); } })].concat(list, [count, send]));
+    refresh();
+  });
+}
+
+/* 名單（管理者） */
+function membersView() {
+  spin();
+  api('members').then(function (j) {
+    if (!j.ok) return show(head('全部名單'), el('div', { cls: 'card', textContent: j.error }));
+    var rank = { '待核准': 0, '在職': 1, '退回': 2, '離職': 3 };
+    j.items.sort(function (a, b) { return rank[a.status] - rank[b.status]; });
+    function act(x, r, cls) { return el('button', { cls: cls, textContent: r, on: function () {
+      ask(r + '：' + x.name, r === '離職' ? '停用後就不能再打卡，紀錄會保留。' : x.store + '，手機末 4 碼 ' + x.phone4, r, cls).then(function (y) { if (!y) return; spin(); api('decideMember', { key: x.key, result: r }).then(function (k) { membersView(); if (!k.ok) tell(k.error); }); });
+    } }); }
+    show(head('全部名單'), el('div', { cls: 'card' }, j.items.map(function (x) {
+      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }), el('div', { cls: 'mut', textContent: 'LINE：' + x.line + '，手機末 4 碼 ' + x.phone4 }),
+        x.status === '待核准' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '退回', 'red'), act(x, '核准', '')]) : x.status === '在職' ? el('div', { style: 'margin-top:10px' }, act(x, '離職', 'gray')) : null]);
+    })));
+  });
+}
+
+/* 業績：各店用原本的頁面 */
+function salesView() {
+  var pages = { '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
+  if (mine.length === 1) return location.replace(pages[mine[0]]);
+  show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的店別，請告訴主管。' })]));
+}
+
+var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [null, '我的資料'], payslip: [null, '薪資條'], news: [null, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [null, '發公告'] };
+function page() { var p = new URLSearchParams(location.search).get('p'); return Object.prototype.hasOwnProperty.call(PAGES, p) ? p : 'punch'; }
+function start() {
+  spin();
+  return api('me').then(function (j) {
+    ME = j;
+    if (!j.ok) return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { location.reload(); } })]));
+    if (j.state === 'new') return bindView();
+    if (j.state !== '在職') return stateView();
+    var p = page(); document.title = PAGES[p][1];
+    if (j.buttons.indexOf(p) < 0) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '你沒有這個功能的權限。' }));
+    if (!PAGES[p][0]) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '這個功能還在做，之後會開放。' }));
+    PAGES[p][0]();
+  });
+}
+if (!window.liff) show(head('打不開'), el('div', { cls: 'card', textContent: '網路異常，請關掉後從 LINE 重新打開。' }));
+else liff.init({ liffId: CFG.liffId }).then(function () { if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href }); return start(); })
+  .catch(function () { show(head('打不開'), el('div', { cls: 'card', textContent: '身分確認失敗，請關掉後從 LINE 重新打開。' })); });
+</script></body></html>
