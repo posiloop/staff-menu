@@ -7,7 +7,7 @@
 <title>益循員工選單</title>
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://api.line.me">
 <style>
-:root{--g:#07a048;--gd:#04662d;--ink:#16241c;--mut:#5d6b63;--line:#dfe6e0;--red:#d62828;--redd:#7f1414;--blue:#2563eb;--blued:#1e3a8a;--vio:#7c3aed;--viod:#4c1d95;--bg:#eef3ee;--paper:#fffdf6;--co:#07a048}
+:root{--g:#2f8a5b;--gd:#1f6040;--ink:#1b2f25;--mut:#56685e;--line:#dbe9de;--red:#d62828;--redd:#7f1414;--blue:#2563eb;--blued:#1e3a8a;--vio:#7c3aed;--viod:#4c1d95;--bg:#edf7ee;--paper:#fff;--co:#2f8a5b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:480px;margin:0 auto;padding:12px 16px calc(104px + env(safe-area-inset-bottom))}
@@ -47,17 +47,21 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .box h2{font-size:19px;margin:0 0 10px;text-align:center}.box p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .test{background:#fff0d2;color:#6b3d00;border-radius:10px;padding:5px 12px;font-size:13px;margin-bottom:12px}
 .ico svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* 打卡頁：天色跟著時間變 */
-.sky{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:20px 20px 74px;background:linear-gradient(170deg,#0b7fc4,#4fb7dd 60%,#a9dfd2)}
-.sky.dawn{background:linear-gradient(170deg,#37589c,#d9776a 62%,#f5b168)}
-.sky.dusk{background:linear-gradient(170deg,#3a2c72,#b4476b 60%,#ec8a4c)}
-.sky.night{background:linear-gradient(170deg,#071126,#152a52 60%,#29477c)}
-.sky .orb{position:absolute;width:58px;height:58px;border-radius:50%;background:#ffe08a;box-shadow:0 0 0 14px rgba(255,224,138,.22);transform:translate(-50%,-50%)}
-.sky.night .orb{background:#f3f1e4;box-shadow:inset -12px -4px 0 #c7c9d2}
-.sky .hill{position:absolute;left:-10%;right:-10%;bottom:-46px;height:104px;border-radius:50%;background:#075f33;opacity:.9}
-.sky .hi{position:relative;font-size:17px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.45)}
-.sky .clock{position:relative;font-size:72px;line-height:1.05;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin-top:14px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-.sky .date{position:relative;font-size:15px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+/* 打卡頁：淡綠山林，天色照當天日出日落 */
+.sky{--l1:#d3ead6;--l2:#c3e0c8;--l3:#a9d0b3;--l4:#b5d8bd;position:relative;overflow:hidden;border-radius:26px;color:#174a30;padding:20px 20px 112px;background:linear-gradient(180deg,#e6f5e6,#e9f3da 70%)}
+.sky.dawn{--l1:#dfe6cc;--l2:#c9dfc4;--l3:#a5cbaa;--l4:#b3d5b6;background:linear-gradient(180deg,#e3f1e6,#fde9cf 75%)}
+.sky.dusk{--l1:#dcd9bd;--l2:#b9d0ae;--l3:#8cb698;--l4:#9fc3a4;background:linear-gradient(180deg,#d5e8d8,#f8d6b4 75%)}
+.sky.night{--l1:#2f5d4b;--l2:#28523f;--l3:#1d4433;--l4:#214a38;color:#eefaf0;background:linear-gradient(180deg,#173a30,#2b5a4a)}
+.sky .orb{position:absolute;width:64px;height:64px;border-radius:50%;background:#fbf6d3;box-shadow:0 0 0 18px rgba(255,255,255,.35);transform:translate(-50%,-50%)}
+.sky.dusk .orb,.sky.dawn .orb{background:#ffe3a8}
+.sky .orb.moon{background:#f3f1e4;box-shadow:inset -12px -4px 0 #cfd6cd}
+.sky .land{position:absolute;left:0;right:0;bottom:0}.sky .land svg{width:100%;height:auto;display:block}
+.sky .hi{position:relative;font-size:17px;font-weight:700}
+.sky .clock{position:relative;font-size:72px;line-height:1.05;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin-top:10px}
+.sky .date{position:relative;font-size:14px;font-weight:600}
+.place{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.place:first-of-type{border-top:0}
+.pin{flex:none;width:14px;height:14px;margin:6px 4px 0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--g)}
+.pt{width:100%}.pt small{display:block;color:var(--mut);font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
 /* 打卡紙卡 */
 .slip{position:relative;background:var(--paper);border-radius:20px;margin:-50px 10px 14px;padding:18px 16px 16px;box-shadow:0 8px 22px rgba(13,48,28,.14)}
 .slots{display:flex;margin-bottom:16px}
@@ -93,7 +97,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 #nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 #nav div{max-width:480px;margin:0 auto;display:flex}
 #nav button{flex:1;background:none;box-shadow:none;color:var(--mut);padding:5px 0;min-height:54px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px}
-#nav button.on{color:var(--gd);background:#e2f5e8}
+#nav button.on{color:var(--gd);background:#e0f2e4}
 #pill{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;border-radius:99px;padding:5px 16px;z-index:6;width:auto;min-height:0;box-shadow:none;font-weight:600}
 /* 滑動選時間 */
 .wheel{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px}
@@ -220,24 +224,48 @@ function punch(kind) {
       send(1).then(function (j) {
         punchView();
         if (j.ok) { addPunch(j); punchView(); }
-        if (j.ok) tell(j.kind + '　' + j.time.slice(11, 16) + (j.site ? '\n' + j.site : ''), '打卡成功'); else tell(j.code ? CODES[j.code] + '（' + j.code + '）\n真的在店裡的話，請用補卡。' : j.error, '沒有打成功');
+        if (j.ok) tell(j.kind + '　' + j.time.slice(11, 16) + (j.site ? '\n' + j.site : '') + (spot(j) ? '\n' + spot(j) + '\n誤差約 ' + j.acc + ' 公尺' : ''), '打卡成功'); else tell(j.code ? CODES[j.code] + '（' + j.code + '）\n真的在店裡的話，請用補卡。' : j.error, '沒有打成功');
       });
     });
   });
 }
-function sky(clock, date, box, orb) {
-  var t = new Date(Date.now() + 288e5), m = t.getUTCHours() * 60 + t.getUTCMinutes(), s = t.toISOString(), light = m >= 330 && m < 1110;
-  clock.textContent = s.slice(11, 16); date.textContent = dayText(s.slice(0, 10));
-  box.className = 'sky ' + (m < 330 || m >= 1140 ? 'night' : m < 480 ? 'dawn' : m >= 1000 ? 'dusk' : '');
-  var k = light ? (m - 330) / 780 : ((m + 1440 - 1110) % 1440) / 660;   /* 太陽 5:30–18:30，其他時間是月亮 */
-  orb.style.left = 45 + k * 45 + '%'; orb.style.top = 70 - Math.sin(k * Math.PI) * 45 + '%';
+function land() {   /* 山和樹，只放這裡寫死的圖 */
+  var e = el('div', { cls: 'land', 'aria-hidden': 'true' });
+  function tree(x, y, h, c) { var w = h * .3, o = ''; for (var i = 0; i < 3; i++) { var t = y - h + i * h * .24, b = t + h * .46, k = w * (.55 + i * .22); o += '<path d="M' + x + ' ' + t + 'L' + (x + k) + ' ' + b + 'L' + (x - k) + ' ' + b + 'z" fill="' + c + '"/><path d="M' + x + ' ' + t + 'L' + (x + k) + ' ' + b + 'L' + x + ' ' + b + 'z" fill="#000" opacity=".05"/>'; } return o; }
+  e.innerHTML = '<svg viewBox="0 0 400 190"><path d="M0 92L70 40L128 84L214 18L300 82L346 52L400 88V190H0z" fill="var(--l1)"/><path d="M214 18L300 82L320 190H214z" fill="#000" opacity=".03"/><path d="M0 120Q110 88 210 116T400 104V190H0z" fill="var(--l2)"/>' + tree(44, 152, 78, 'var(--l3)') + tree(98, 150, 54, 'var(--l3)') + tree(300, 148, 66, 'var(--l3)') + tree(356, 154, 92, 'var(--l3)') + '<path d="M0 146Q130 128 240 144T400 136V190H0z" fill="var(--l4)"/></svg>';
+  return e;
 }
-function addPunch(j) { var c = CACHE.punch; if (c && !c.punches.some(function (p) { return p.time === j.time && p.kind === j.kind; })) c.punches.unshift({ kind: j.kind, time: j.time, site: j.site }); }
+/* 台灣當天的日出日落（分鐘，台灣時間）。用打卡地點的座標，沒有就用台中；誤差約 1–2 分鐘 */
+function sun(day, lat, lng) {
+  var R = Math.PI / 180, n = Math.round((Date.parse(day + 'T00:00:00Z') - Date.parse(day.slice(0, 4) + '-01-01T00:00:00Z')) / 864e5) + 1, g = 2 * Math.PI / 365 * (n - .5);
+  var eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+  var dec = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+  var ha = Math.acos(Math.cos(90.833 * R) / (Math.cos(lat * R) * Math.cos(dec)) - Math.tan(lat * R) * Math.tan(dec)) / R, noon = 720 - 4 * lng - eq + 480;
+  return { up: Math.round(noon - 4 * ha), down: Math.round(noon + 4 * ha) };
+}
+function hm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+function sky(clock, date, box, orb, at) {
+  var t = new Date(Date.now() + 288e5), m = t.getUTCHours() * 60 + t.getUTCMinutes(), s = t.toISOString(), x = sun(s.slice(0, 10), at.lat, at.lng), light = m >= x.up && m < x.down;
+  clock.textContent = s.slice(11, 16); date.textContent = dayText(s.slice(0, 10)) + '　日出 ' + hm(x.up) + '　日落 ' + hm(x.down);
+  box.className = 'sky ' + (Math.abs(m - x.up) <= 40 ? 'dawn' : Math.abs(m - x.down) <= 40 ? 'dusk' : light ? '' : 'night');
+  var k = light ? (m - x.up) / (x.down - x.up) : ((m + 1440 - x.down) % 1440) / (1440 - x.down + x.up);
+  orb.className = 'orb' + (light ? '' : ' moon'); orb.style.left = 74 + k * 14 + '%'; orb.style.top = 58 - Math.sin(k * Math.PI) * 34 + '%';
+}
+function spot(p) { return p.lat === '' || p.lat == null || !isFinite(p.lat) ? '' : Number(p.lat).toFixed(5) + ', ' + Number(p.lng).toFixed(5); }
+function range(km) { km = Number(km); return km < 1 ? Math.round(km * 1000) + ' 公尺' : km + ' 公里'; }
+function placeCard(j) {
+  var l = j.places || [];
+  return el('div', { cls: 'card', id: 'places' }, [el('h2', { cls: 'sec', textContent: '可以打卡的地點' }), j.anyPlace ? el('p', { style: 'margin:0', textContent: '不限地點，在哪裡都可以打卡。' }) : null].concat(j.anyPlace ? [] : l.length ? l.map(function (p) {
+    return el('div', { cls: 'place' }, [el('span', { cls: 'pin' }), el('div', {}, [el('b', { textContent: p.site + '　' + range(p.km) + '內' }), el('div', { cls: 'mut', textContent: spot(p) })])]);
+  }) : [el('p', { style: 'margin:0', textContent: '還沒有設定打卡地點，請告訴主管。' })]));
+}
+function addPunch(j) { var c = CACHE.punch; if (c && !c.punches.some(function (p) { return p.time === j.time && p.kind === j.kind; })) c.punches.unshift({ kind: j.kind, time: j.time, site: j.site, lat: j.lat, lng: j.lng, acc: j.acc }); }
 function addRequest(d) { var c = CACHE.punch; if (c) c.requests.unshift({ type: d.type, day: d.day, kind: d.kind || (d.type === '誤餐' ? '午餐' : ''), start: d.type === '誤餐' ? '' : d.start, end: d.end, overnight: d.overnight, status: '待審' }); }
 function punchView(j) {
   j = j || CACHE.punch; if (!j) return load('punch');
   var clock = el('div', { cls: 'clock' }), date = el('div', { cls: 'date' }), orb = el('div', { cls: 'orb' });
-  var top = el('div', { cls: 'sky' }, [orb, el('div', { cls: 'hill' }), el('div', { cls: 'hi', textContent: ME.name + '，' + (ME.store || '') }), clock, date]);
+  var at = (j.places || [])[0]; at = at && isFinite(at.lat) && at.lat !== '' ? { lat: +at.lat, lng: +at.lng } : { lat: 24.15, lng: 120.67 };
+  var top = el('div', { cls: 'sky' }, [orb, land(), el('div', { cls: 'hi', textContent: ME.name + '，' + (ME.store || '') }), clock, date]);
   var now = j.punches.filter(function (p) { return p.time.slice(0, 10) === today(); }).reverse(), i0 = now.map(function (p) { return p.kind; }).indexOf('上班');
   if (i0 > 0) now = now.slice(i0);   /* 上班前的下班是昨天的班 */
   function slot(kind, pick) { var a = now.filter(function (p) { return p.kind === kind; }), p = pick ? a[0] : a[a.length - 1]; return el('div', { cls: 'slot' + (p ? '' : ' none') }, [el('span', { cls: 'mut', textContent: '今天' + kind }), el('b', { textContent: p ? p.time.slice(11, 16) : '--:--' })]); }
@@ -247,15 +275,15 @@ function punchView(j) {
   var forms = el('div', { cls: 'row', style: 'margin-bottom:18px' }, [['補卡', 1, 'blue'], ['誤餐', ME.meal, 'vio'], ['加班', 1, 'red']].filter(function (x) { return x[1]; }).map(function (x) { return el('button', { cls: x[2], textContent: x[0], on: function () { applyView(x[0]); } }); }));
   var days = [], by = {};
   j.punches.forEach(function (p) { var d = p.time.slice(0, 10); if (!by[d]) { by[d] = []; days.push(d); } by[d].unshift(p); });
-  var a = days.slice(0, 7).map(function (d) { return el('div', { cls: 'day' }, [el('b', { textContent: dayText(d) }), el('div', {}, by[d].map(function (p) { return el('span', { cls: 'chip' + (p.kind === '下班' ? ' out' : ''), textContent: p.kind + ' ' + p.time.slice(11, 16) }); }))]); });
+  var a = days.slice(0, 7).map(function (d) { return el('div', { cls: 'day' }, [el('b', { textContent: dayText(d) }), el('div', {}, by[d].map(function (p) { return el('div', { cls: 'pt' }, [el('span', { cls: 'chip' + (p.kind === '下班' ? ' out' : ''), textContent: p.kind + ' ' + p.time.slice(11, 16) }), el('small', { textContent: [p.site, spot(p)].filter(Boolean).join('　') })]); }))]); });
   var b = j.requests.slice(0, 20).map(function (r) {
     return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (r.status === '通過' ? ' ok' : r.status === '退回' ? ' no' : ''), textContent: r.status }), el('b', { textContent: dayText(r.day) + ' ' + r.type }), el('div', { textContent: reqText(r) }),
       r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null]);
   });
-  show(top, slip, forms, ME.state === '未確認' ? el('div', { cls: 'card', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : '',
+  show(top, slip, forms, ME.state === '未確認' ? el('div', { cls: 'card', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : '', placeCard(j),
     el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '我的打卡' }), a.length ? el('div', {}, a) : el('p', { cls: 'mut', textContent: '還沒有紀錄' })]),
     el('div', { cls: 'card' }, [el('h2', { cls: 'sec', style: 'margin-bottom:12px', textContent: '我的申請' }), b.length ? el('div', {}, b) : el('p', { cls: 'mut', textContent: '還沒有申請' })]));
-  sky(clock, date, top, orb); timer1 = setInterval(function () { sky(clock, date, top, orb); }, 5000);
+  sky(clock, date, top, orb, at); timer1 = setInterval(function () { sky(clock, date, top, orb, at); }, 5000);
 }
 
 /* 補卡、加班、誤餐 */
@@ -450,7 +478,12 @@ function sheet(j, ask1, more) {
 }
 function profileView(j) {
   if (!j) return load('profile');
-  show.apply(null, [head('我的資料')].concat(sheet(j, function (f) { return api('profileShow', { field: f }); }, j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定，請告訴主管'), el('p', { cls: 'mut', style: 'text-align:center', textContent: '資料不對請告訴主管。' })));
+  var link = j.canLink ? el('div', { cls: 'card', id: 'link' }, [el('p', { style: 'margin:0 0 14px', textContent: '你的帳號還沒對到員工主檔，所以只看得到基本資料。按下面這顆，會對到主檔裡同名的「' + j.name + '」。' }), el('button', { textContent: '對到我的員工主檔', on: function (e) {
+    var b = e.currentTarget; b.disabled = true;
+    api('linkSelf').then(function (r) { b.disabled = false; if (!r.ok) return tell(r.error, '沒有對成功'); delete CACHE.members; delete CACHE.profile; load('profile'); });
+  } })]) : null;
+  if (link) j = Object.assign({}, j, { note: '' });
+  show.apply(null, [head('我的資料')].concat(link || [], sheet(j, function (f) { return api('profileShow', { field: f }); }, j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定，請告訴主管'), el('p', { cls: 'mut', style: 'text-align:center', textContent: '資料不對請告訴主管。' })));
 }
 
 /* 公告 */
