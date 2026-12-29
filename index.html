@@ -77,6 +77,16 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .kv{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 .kv span{flex:0 0 104px;color:var(--mut);font-size:14px}.kv b{flex:1;font-weight:600;overflow-wrap:anywhere}
 .kv button{flex:none;width:auto;min-height:44px;padding:6px 14px;font-size:14px}
+/* 個人資料：重點放大，其他分區收合，每區一個顏色 */
+.badge .in .mut{margin-top:2px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fact{border-radius:18px;padding:12px 14px 14px;background:var(--t);color:var(--c)}.fact small{display:block;font-size:13px;font-weight:600}.fact b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere;color:var(--ink)}
+.fold{background:#fff;border-radius:20px;margin-bottom:10px;box-shadow:0 1px 0 #d5ded6;overflow:hidden}
+.fold summary{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;list-style:none;min-height:66px}.fold summary::-webkit-details-marker{display:none}
+.fold summary b{display:block;font-size:17px;line-height:1.35}.fold summary>div{flex:1;min-width:0}.fold summary small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold summary:after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 5px 0}.fold[open] summary:after{transform:rotate(-135deg);margin:5px 5px 0 0}
+.fold .bd{padding:0 16px 10px}.fold .bd .none{font-size:14px;color:var(--mut);padding:10px 0 4px;border-top:1px solid var(--line)}
+.tint{display:inline-flex;flex:none;padding:8px;border-radius:13px;background:var(--t);color:var(--c)}.tint svg{width:24px;height:24px}
 /* 公告：日曆紙 */
 .news{display:flex;gap:14px}.news>div:last-child{flex:1;min-width:0}
 .cal{flex:none;align-self:flex-start;width:54px;border-radius:13px;overflow:hidden;text-align:center;border:1.5px solid var(--line);font-weight:800;font-size:23px;line-height:1.5;background:#fff}
@@ -86,7 +96,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .who{display:flex;gap:12px;align-items:flex-start}.who>div{flex:1;min-width:0}.who>.face{flex:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid button{background:#fff;color:var(--ink);box-shadow:3px 3px 0 #c5d1c7;min-height:108px;border-radius:20px;text-align:left;padding:16px;font-size:18px}
-.grid .ico{display:inline-flex;padding:8px;border-radius:12px;background:#dff4e6;color:var(--gd);margin-bottom:8px}
+.grid .ico{display:inline-flex;padding:8px;border-radius:12px;background:var(--t,#dff4e6);color:var(--c,var(--gd));margin-bottom:8px}
 /* 名單的部門分頁 */
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none;position:relative}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;width:auto;min-height:44px;padding:8px 16px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -165,6 +175,14 @@ var ICON = {
   menucard: '<path d="M4 6c3-2 6-1 8 1 2-2 5-3 8-1v13c-3-2-6-1-8 1-2-2-5-3-8-1z"/><path d="M12 7v13"/>', members: '<circle cx="9" cy="9" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6"/><path d="M16 6a3.5 3.5 0 0 1 0 6.500M18 14c2 1 3.500 3 4 6"/>',
   announce: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>', more: '<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>'
 };
+ICON.work = '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'; ICON.shield = '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
+ICON.coin = '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9c-1-1-6-1.500-6 1s6 1.500 6 4-5 2-6 1"/>'; ICON.bank = '<path d="M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>'; ICON.heart = '<path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3.500-2 6.500-9 11.500z"/>';
+ICON.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>'; ICON.pin = '<path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>'; ICON.note = '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>';
+/* 顏色：[底, 字]，字在底上都看得清楚 */
+var TINT = { green: ['#dcf3e4', '#17603a'], blue: ['#dfeafc', '#1d4fa8'], teal: ['#d6f1f1', '#0c5c62'], gold: ['#fcefc9', '#7a5200'], vio: ['#ebe4fb', '#5a34a8'], red: ['#fde3df', '#a32a1c'], orange: ['#fde7d2', '#8f4406'], gray: ['#e8ecea', '#45544c'] };
+var SECS = { '工作': ['work', 'green'], '個人': ['profile', 'blue'], '投保': ['shield', 'teal'], '薪資': ['coin', 'gold'], '匯款帳戶': ['bank', 'vio'], '緊急聯絡人': ['heart', 'red'], '特休': ['sun', 'orange'], '打卡': ['pin', 'green'], '備註': ['note', 'gray'] };
+var PTINT = { punch: 'green', news: 'red', profile: 'blue', payslip: 'gold', sales: 'orange', review: 'teal', menucard: 'vio', members: 'blue', announce: 'red' };
+function tint(e, c) { var t = TINT[c] || TINT.gray; e.style.setProperty('--t', t[0]); e.style.setProperty('--c', t[1]); return e; }
 function ico(n) { var s = el('span', { cls: 'ico' }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; return s; }   /* 只放上面寫死的圖 */
 var CO = { '益循生活': '#07853d', '供應鏈達人': '#b4470f', '臺灣餐飲達人': '#1d5fd1' };
 function face(name, co) { return el('div', { cls: 'face', style: '--co:' + (CO[co] || '#07853d'), textContent: Array.from(name)[0] || '' }); }
@@ -176,7 +194,7 @@ function nav() {
   bar.replaceChildren(el('div', {}, main.map(function (p) { return el('button', { cls: p === on ? 'on' : '', 'aria-label': name[p], on: function () { load(p); } }, [ico(p), el('span', { textContent: name[p] })]); })));
 }
 function moreView() {
-  show(head('全部功能'), el('div', { cls: 'grid' }, ME.buttons.map(function (p) { return el('button', { on: function () { load(p); } }, [ico(p), el('div', { textContent: PAGES[p][1] })]); })));
+  show(head('全部功能'), el('div', { cls: 'grid' }, ME.buttons.map(function (p) { return el('button', { on: function () { load(p); } }, [tint(ico(p), PTINT[p]), el('div', { textContent: PAGES[p][1] })]); })));
 }
 function pill(t, retry) { var p = document.getElementById('pill'); p.hidden = !t; p.textContent = t || ''; p.onclick = retry || null; }
 function today() { return new Date(Date.now() + 288e5).toISOString().slice(0, 10); }
@@ -459,12 +477,22 @@ function linkView(x, done) {
 function personView(p, done) {
   var box = el('div', {}, [el('div', { cls: 'sk', style: 'height:180px' }), el('div', { cls: 'sk', style: 'height:140px' })]);
   show(head(p.name, true), box); push(done);
-  function get() { return api('empView', { key: p.key }).then(function (j) { box.replaceChildren.apply(box, j.ok ? sheet(j, function (f) { return api('empShow', { key: p.key, field: f }); }, null, edit) : [el('div', { cls: 'card', textContent: j.error })]); }); }
+  function draw(j) { box.replaceChildren.apply(box, sheet(j, function (f) { return api('empShow', { key: p.key, field: f }); }, null, edit)); }
+  /* 看過的先顯示，一分鐘以上才在背後重讀；只記在記憶體，關掉就沒了 */
+  function get(force) {
+    var c = SEEN[p.key], n = VN; if (c) { draw(c.d); if (!force && Date.now() - c.t < FRESH) return Promise.resolve(); }
+    if (c) pill('更新中');
+    return api('empView', { key: p.key }).then(function (j) {
+      if (n === VN) pill('');
+      if (!j.ok) { if (c && j.net) return n === VN && box.isConnected ? pill('沒有更新成功，按這裡重試', function () { get(true); }) : null; delete SEEN[p.key]; box.replaceChildren(el('div', { cls: 'card', textContent: j.error })); return; }
+      var same = c && JSON.stringify(c.d) === JSON.stringify(j); SEEN[p.key] = { d: j, t: Date.now() }; if (!same) draw(j);
+    });
+  }
   function edit(k, v) {
     var i = el('input', { id: 'ev', value: v || '', maxLength: 100, style: 'margin-bottom:18px' });
     dialog('改' + k + '：' + p.name, '', [{ t: '取消', v: null, cls: 'gray' }, { t: '儲存', v: function () { return i.value.trim(); } }], i).then(function (n) {
       if (n == null || n === (v || '')) return;
-      api('empEdit', { key: p.key, field: k, value: n }).then(function (r) { if (!r.ok) return tell(r.error, '沒有改成功'); get(); });
+      api('empEdit', { key: p.key, field: k, value: n }).then(function (r) { if (!r.ok) return tell(r.error, '沒有改成功'); get(true); });
     });
   }
   get();
@@ -482,9 +510,23 @@ function sheet(j, ask1, more, edit) {
       b.disabled = true; ask1(i.k).then(function (r) { b.disabled = false; if (!r.ok) return tell(r.error); t.textContent = r.value; b.textContent = '遮住'; });
     } })); return row;
   }
-  return [card].concat(more ? [el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '打卡' }), kv('打卡地點', more)])] : [])
-    .concat(j.note ? [el('div', { cls: 'card', textContent: j.note })] : [])
-    .concat((j.sections || []).map(function (s) { return el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: s.title })].concat(s.items.map(function (i) { return i.secret ? secret(i) : kv(i.k, i.v, edit && (j.edit || []).indexOf(i.k) >= 0 ? el('button', { cls: 'gray', textContent: '修改', 'aria-label': '修改' + i.k, on: function () { edit(i.k, i.v); } }) : null); }))); }));
+  var val = {}; (j.sections || []).forEach(function (s) { s.items.forEach(function (i) { val[i.k] = i.v; }); });
+  /* 重點四格：沒有資料的不放 */
+  var big = [['職稱', val['職稱'], 'green'], ['雇用類型', val['雇用類型'], 'blue'], ['到職日', val['到職日'], 'orange', years(val['到職日'])], ['打卡地點', more, 'teal']].filter(function (x) { return x[1]; });
+  var facts = big.length ? el('div', { cls: 'facts' }, big.map(function (x) { return tint(el('div', { cls: 'fact' }, [el('small', { textContent: x[0] }), el('b', { textContent: x[1] }), x[3] ? el('small', { textContent: x[3] }) : null]), x[2]); })) : null;
+  function can(i) { return !!edit && (j.edit || []).indexOf(i.k) >= 0; }
+  function fold(s) {
+    var c = SECS[s.title] || ['note', 'gray'], has = s.items.filter(function (i) { return i.v || can(i); }), none = s.items.filter(function (i) { return !i.v && !can(i); }).map(function (i) { return i.k; });
+    var d = el('details', { cls: 'fold', open: !!OPENED[s.title], 'data-t': s.title }, [el('summary', {}, [tint(el('span', { cls: 'tint' }, ico(c[0])), c[1]), el('div', {}, [el('b', { textContent: s.title }), el('small', { textContent: has.length ? has.map(function (i) { return i.k; }).join('、') : '還沒有資料' })])]),
+      el('div', { cls: 'bd' }, has.map(function (i) { return i.secret ? secret(i) : kv(i.k, i.v, can(i) ? el('button', { cls: 'gray', textContent: '修改', 'aria-label': '修改' + i.k, on: function () { edit(i.k, i.v); } }) : null); }).concat(none.length ? [el('div', { cls: 'none', textContent: '還沒有資料：' + none.join('、') })] : []))]);
+    d.addEventListener('toggle', function () { OPENED[s.title] = d.open; }); return d;
+  }
+  return [card, facts].filter(Boolean).concat(j.note ? [el('div', { cls: 'card', textContent: j.note })] : []).concat((j.sections || []).map(fold));
+}
+var OPENED = {};   /* 哪幾區打開著，重畫時照舊 */
+function years(d) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(d || '')) return ''; var t = today(), m = (t.slice(0, 4) - d.slice(0, 4)) * 12 + (t.slice(5, 7) - d.slice(5, 7)) - (t.slice(8) < d.slice(8) ? 1 : 0);
+  return m < 0 ? '' : m < 1 ? '不到 1 個月' : (m >= 12 ? Math.floor(m / 12) + ' 年' : '') + (m % 12 ? (m >= 12 ? ' ' : '') + m % 12 + ' 個月' : '');
 }
 function profileView(j) {
   if (!j) return load('profile');
@@ -502,9 +544,13 @@ function payslipView(j) {
 function slipView(ym) {
   var box = el('div', {}, el('div', { cls: 'sk', style: 'height:420px' }));
   show(head(ymText(ym) + '薪資條', true), box); push(function () { payslipView(CACHE.payslip); });
+  function draw(img) {
+    box.replaceChildren(el('div', { cls: 'card', style: 'padding:8px' }, el('img', { cls: 'slipimg', alt: ymText(ym) + '薪資條', src: 'data:image/png;base64,' + img })), el('p', { cls: 'mut', style: 'text-align:center', textContent: '兩指放大看。' }));
+  }
+  if (SLIPS[ym]) return draw(SLIPS[ym]);   /* 這次打開看過的，不用再讀 */
   api('payslipShow', { ym: ym }).then(function (r) {
     if (!r.ok) return box.replaceChildren(el('div', { cls: 'card', textContent: r.error }));
-    box.replaceChildren(el('div', { cls: 'card', style: 'padding:8px' }, el('img', { cls: 'slipimg', alt: ymText(ym) + '薪資條', src: 'data:image/png;base64,' + r.img })), el('p', { cls: 'mut', style: 'text-align:center', textContent: '兩指放大看。' }));
+    SLIPS[ym] = r.img; draw(r.img);
   });
 }
 
@@ -576,8 +622,9 @@ function salesView() {
 var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [profileView, '我的資料'], payslip: [payslipView, '薪資條'], news: [newsView, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [announceView, '發公告'], more: [moreView, '全部功能'] };
 function query() { var q = new URLSearchParams(location.search), st = q.get('liff.state'); return st ? new URLSearchParams(st.replace(/^[^?]*\?/, '')) : q; }   /* LINE 登入完之前，網址還包在 liff.state 裡 */
 function page() { var p = query().get('p'); return Object.prototype.hasOwnProperty.call(PAGES, p) ? p : 'punch'; }
-/* 讀資料：身分和頁面資料一次拿。一分鐘內讀過的直接用；打卡、公告、我的資料再久也先畫上次的，再換成新的 */
-var FIRST = { punch: 1, news: 1, profile: 1 }, KEEP = { punch: 1, news: 1 }, KEY = 'staff-menu-2', FRESH = 6e4;   /* KEEP 才存在手機裡，我的資料不存 */
+/* 讀資料：身分和頁面資料一次拿。一分鐘內讀過的直接用；打卡、公告、我的資料、薪資條、名單再久也先畫上次的，再換成新的 */
+var SEEN = {}, SLIPS = {};
+var FIRST = { punch: 1, news: 1, profile: 1, payslip: 1, members: 1 }, KEEP = { punch: 1, news: 1 }, KEY = 'staff-menu-2', FRESH = 6e4;   /* KEEP 才存在手機裡，我的資料不存 */
 function save() {
   if (!UID) return; var o = { uid: UID, at: Date.now(), me: ME, data: {} };
   Object.keys(KEEP).forEach(function (p) { if (CACHE[p]) o.data[p] = CACHE[p]; });
@@ -587,7 +634,7 @@ function restore() {
   try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.uid && Date.now() - o.at < 6048e5 && o.me.buttons) { UID = o.uid; ME = o.me; CACHE = o.data; return; } } catch (e) {}
   forget();
 }
-function forget() { ME = null; CACHE = {}; GOT = {}; UID = ''; try { localStorage.removeItem(KEY); } catch (e) {} }
+function forget() { ME = null; CACHE = {}; GOT = {}; SEEN = {}; SLIPS = {}; OPENED = {}; UID = ''; try { localStorage.removeItem(KEY); } catch (e) {} }
 function skeleton(p) { show(head(PAGES[p][1]), el('div', { cls: 'sk', style: 'height:180px' }), el('div', { cls: 'sk', style: 'height:140px' })); }
 function gate(p) {   /* 不能看這一頁就說明原因 */
   if (p === 'more') return '';
@@ -609,13 +656,13 @@ function load(p, fresh) {
       VIEW = ''; return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { load(p); } })]));
     }
     pill(''); var d = j.data; delete j.data; ME = j;
-    if (j.state !== '在職' && j.state !== '未確認') { VIEW = ''; CACHE = {}; try { localStorage.removeItem(KEY); } catch (e) {} return j.state === 'new' ? bindView() : stateView(); }
+    if (j.state !== '在職' && j.state !== '未確認') { VIEW = ''; CACHE = {}; SEEN = {}; SLIPS = {}; try { localStorage.removeItem(KEY); } catch (e) {} return j.state === 'new' ? bindView() : stateView(); }
     if (d && !d.ok) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: d.error }));
     if (d) { CACHE[p] = d; GOT[p] = Date.now(); }
     save(); ahead(p); report(drawn);
     if (gate(p)) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: gate(p) }));
     if (drawn && JSON.stringify([CACHE[p], ME]) === before) return;
-    if (drawn && layers.length) { DIRTY = true; return; }   /* 正在填表或看視窗，關掉後再換 */
+    if (drawn && (layers.length || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName))) { DIRTY = true; return; }   /* 正在填表或看視窗，關掉後再換 */
     PAGES[p][0](d);
   });
 }
