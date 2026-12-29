@@ -93,23 +93,22 @@ function head(t, onBack) { return el('div', {}, [onBack ? el('button', { cls: 'g
 
 /* 綁定 */
 function bindView() {
-  var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' }), p4 = el('input', { inputMode: 'numeric', maxLength: 4, id: 'p' });
+  var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' });
   var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.stores.map(function (s) { return el('option', { value: s, textContent: s }); })));
   var go = el('button', { textContent: '送出', style: 'margin-top:20px', on: function () {
     var ok = true;
-    [[name, !!name.value.trim()], [p4, /^\d{4}$/.test(p4.value)], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
+    [[name, !!name.value.trim()], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
     if (!ok) return tell('請填好紅色的欄位');
     go.disabled = true;
-    api('bind', { name: name.value, phone4: p4.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) start(); else tell(j.error); });
+    api('bind', { name: name.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) start(); else tell(j.error); });
   } });
-  show(head('第一次使用，請先綁定'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要做一次，主管核准後就能打卡。' }),
-    el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 'p', textContent: '手機末 4 碼' }), p4, el('label', { htmlFor: 's', textContent: '店別' }), store, go]));
+  show(head('第一次使用，請先填資料'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要填一次，送出後就能打卡。' }),
+    el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 's', textContent: '部門' }), store, go]));
 }
 function stateView() {
-  var t = { '待核准': '已送出，等主管核准。核准後再打開就能用。' }[ME.state] || '目前不能使用，請問主管。';
-  var kids = [el('p', { textContent: t })];
-  if (ME.state === '離職') kids = [el('p', { textContent: '這個帳號已停用。回來上班的話，請重新綁定，主管核准後就能用。' }), el('button', { textContent: '重新綁定', on: bindView })];
-  if (ME.state === '退回') kids = [el('p', { textContent: '綁定資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: function () { ME.stores = ME.stores || CFG.stores; bindView(); } })];
+  var kids = [el('p', { textContent: '目前不能使用，請問主管。' })];
+  if (ME.state === '離職') kids = [el('p', { textContent: '這個帳號已停用。回來上班的話，請重新填一次資料。' }), el('button', { textContent: '重新填資料', on: bindView })];
+  if (ME.state === '退回') kids = [el('p', { textContent: '資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: function () { ME.stores = ME.stores || CFG.stores; bindView(); } })];
   show(head('益循員工選單'), el('div', { cls: 'card' }, kids));
 }
 
@@ -120,7 +119,7 @@ function locate() {
     navigator.geolocation.getCurrentPosition(function (p) { ok(p.coords); }, function () { ok(null); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 }
-var CODES = { E1: 'GPS 訊號異常，請到窗邊或室外再試一次', E2: '不在允許打卡的範圍', E3: '還沒有設定你的打卡地點，請告訴主管', E4: '手機沒有回傳定位，請打開 LINE 的定位權限' };
+var CODES = { E1: 'GPS 訊號異常，請到窗邊或室外再試一次', E2: '不在允許打卡的範圍', E3: '還沒有設定打卡地點，請告訴主管', E4: '手機沒有回傳定位，請打開 LINE 的定位權限' };
 function punch(kind) {
   ask(kind + '打卡', '會傳送你現在的定位和時間。', '確定' + kind).then(function (y) {
     if (!y) return;
@@ -139,7 +138,8 @@ function punch(kind) {
 }
 function punchView() {
   var rec = el('div', { cls: 'card' }, el('div', { cls: 'spin' }));
-  show(head(ME.name + '，' + (ME.store || '')), el('div', { cls: 'card stack' }, [
+  var note = ME.state === '未確認' ? el('p', { cls: 'mut', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : el('span');
+  show(head(ME.name + '，' + (ME.store || '')), note, el('div', { cls: 'card stack' }, [
     el('button', { cls: 'big', textContent: '上班打卡', on: function () { punch('上班'); } }),
     el('button', { cls: 'big line', textContent: '下班打卡', on: function () { punch('下班'); } }),
     el('div', { cls: 'row' }, [['補卡', 1], ['加班', 1], ['誤餐', ME.meal]].filter(function (x) { return x[1]; }).map(function (x) { return el('button', { cls: 'gray', textContent: x[0], on: function () { applyView(x[0]); } }); }))
@@ -208,7 +208,7 @@ function reviewView() {
       var no = el('button', { cls: 'red', textContent: '退回', on: function () { p.result = p.result === '退回' ? '' : '退回'; refresh(); } });
       var ok = el('button', { textContent: '通過', on: function () { p.result = p.result === '通過' ? '' : '通過'; refresh(); } });
       draw.push(function () { no.className = 'red' + (p.result === '退回' ? ' on2' : p.result ? ' dim' : ''); ok.className = p.result === '通過' ? 'on2' : p.result ? 'dim' : ''; why.hidden = p.result !== '退回'; });
-      return el('div', { cls: 'card' }, [el('b', { textContent: r.name + '（' + r.store + '）' }), el('div', { textContent: dayText(r.day) + ' ' + r.type + ' ' + reqText(r) }), r.reason ? el('div', { cls: 'mut why', textContent: '原因：' + r.reason }) : null, el('div', { cls: 'row', style: 'margin-top:12px' }, [no, ok]), why]);
+      return el('div', { cls: 'card' }, [r.member ? el('span', { cls: 'tag no', textContent: r.member }) : null, el('b', { textContent: r.name + '（' + r.store + '）' }), el('div', { textContent: dayText(r.day) + ' ' + r.type + ' ' + reqText(r) }), r.reason ? el('div', { cls: 'mut why', textContent: '原因：' + r.reason }) : null, el('div', { cls: 'row', style: 'margin-top:12px' }, [no, ok]), why]);
     });
     function submit() {
       var ds = Object.keys(picks).filter(function (k) { return picks[k].result; }).map(function (k) { return { id: k, result: picks[k].result, reason: picks[k].reason }; });
@@ -228,18 +228,47 @@ function reviewView() {
 }
 
 /* 名單（管理者） */
+var ROLES = { '一般員工': '打卡、申請、我的資料、公告欄、薪資條', '店主管': '再加審核和業績，只限選的部門', '管理者': '全部功能，可以改別人的身分' };
+function roleText(x) { return x.role + (x.role === '店主管' ? '（' + siteText(x.sites) + '）' : ''); }
+function roleView(x, stores) {
+  var role = x.role, picks = x.role === '店主管' ? x.sites.filter(function (s) { return stores.indexOf(s) >= 0; }) : [], names = Object.keys(ROLES), can = el('p', { cls: 'mut' });
+  var rbox = el('div', { cls: 'row pick' }, names.map(function (r) { return el('button', { style: 'padding:14px 4px', textContent: r, on: function () { role = r; paint(); } }); }));
+  var sbox = el('div', { cls: 'pick', style: 'display:flex;flex-wrap:wrap;gap:10px' }, stores.map(function (s) {
+    return el('button', { style: 'flex:1 1 40%', textContent: s, on: function () { var i = picks.indexOf(s); if (i < 0) picks.push(s); else picks.splice(i, 1); paint(); } });
+  }));
+  var part = el('div', {}, [el('label', { textContent: '管哪幾個部門' }), sbox]);
+  function paint(bad) {
+    rbox.querySelectorAll('button').forEach(function (b, k) { b.classList.toggle('on', names[k] === role); });
+    sbox.querySelectorAll('button').forEach(function (b, k) { b.classList.toggle('on', picks.indexOf(stores[k]) >= 0); b.classList.toggle('bad', !!bad); });
+    part.hidden = role !== '店主管'; can.textContent = ROLES[role];
+  }
+  var go = el('button', { style: 'margin-top:20px', textContent: '儲存', on: function () {
+    if (role === '店主管' && !picks.length) { paint(true); return tell('請選要管的部門'); }
+    ask('改身分：' + x.name, roleText(x) + ' → ' + roleText({ role: role, sites: picks }), '確定').then(function (y) {
+      if (!y) return;
+      go.disabled = true;
+      api('setRole', { key: x.key, role: role, stores: role === '店主管' ? picks : [] }).then(function (k) { go.disabled = false; if (!k.ok) return tell(k.error, '沒有改成功'); tell('已改好。').then(back); });
+    });
+  } });
+  show(head('改身分：' + x.name, true), el('div', { cls: 'card' }, [rbox, can, part, go]));
+  paint(); push(membersView);
+}
 function membersView() {
   spin();
   api('members').then(function (j) {
     if (!j.ok) return show(head('全部名單'), el('div', { cls: 'card', textContent: j.error }));
-    var rank = { '待核准': 0, '在職': 1, '退回': 2, '離職': 3 };
+    var rank = { '未確認': 0, '在職': 1, '停用': 2, '退回': 3, '離職': 4 };
     j.items.sort(function (a, b) { return rank[a.status] - rank[b.status]; });
+    var hint = { '確認': function (x) { return x.store + '，LINE：' + x.line + '\n確認後看得到公告欄。'; }, '不是員工': function () { return '這個帳號會停用，紀錄會保留。'; }, '恢復': function () { return '恢復成未確認，可以打卡。'; }, '離職': function () { return '停用後就不能再打卡，紀錄會保留。'; } };
     function act(x, r, cls) { return el('button', { cls: cls, textContent: r, on: function () {
-      ask(r + '：' + x.name, r === '離職' ? '停用後就不能再打卡，紀錄會保留。' : x.store + '，手機末 4 碼 ' + x.phone4, r, cls).then(function (y) { if (!y) return; spin(); api('decideMember', { key: x.key, result: r }).then(function (k) { membersView(); if (!k.ok) tell(k.error); }); });
+      ask(r + '：' + x.name, hint[r](x), r, cls).then(function (y) { if (!y) return; spin(); api('decideMember', { key: x.key, result: r }).then(function (k) { membersView(); if (!k.ok) tell(k.error); }); });
     } }); }
     show(head('全部名單'), el('div', { cls: 'card' }, j.items.map(function (x) {
-      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }), el('div', { cls: 'mut', textContent: 'LINE：' + x.line + '，手機末 4 碼 ' + x.phone4 }),
-        x.status === '待核准' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '退回', 'red'), act(x, '核准', '')]) : x.status === '在職' ? el('div', { style: 'margin-top:10px' }, act(x, '離職', 'gray')) : null]);
+      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : x.status === '未確認' ? ' no' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }),
+        el('div', { cls: 'mut', textContent: 'LINE：' + x.line }), x.status === '在職' ? el('div', { cls: 'mut', textContent: '身分：' + roleText(x) + (x.self ? '（你自己，不能改）' : '') }) : null,
+        x.self ? null : x.status === '未確認' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '不是員工', 'red'), act(x, '確認', '')])
+          : x.status === '在職' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '離職', 'gray'), el('button', { cls: 'line', textContent: '改身分', on: function () { roleView(x, j.stores); } })])
+          : x.status === '停用' ? el('div', { style: 'margin-top:10px' }, act(x, '恢復', 'gray')) : null]);
     })));
   });
 }
@@ -249,7 +278,7 @@ function profileView() {
   spin('讀取中');
   api('profile').then(function (j) {
     if (!j.ok) return show(head('我的資料'), el('div', { cls: 'card', textContent: j.error }));
-    var rows = [['姓名', j.name], ['店別', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒設定，請告訴主管']];
+    var rows = [['姓名', j.name], ['部門', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定打卡地點，請告訴主管']];
     show(head('我的資料'), el('div', { cls: 'card' }, rows.map(function (r) { return el('div', { cls: 'item' }, [el('div', { cls: 'mut', textContent: r[0] }), el('b', { textContent: r[1] })]); })
       .concat(el('p', { cls: 'mut', style: 'margin:12px 0 0', textContent: '資料不對請告訴主管。' }))));
   });
@@ -321,9 +350,9 @@ function announceView() {
 
 /* 業績：各店用原本的頁面 */
 function salesView() {
-  var pages = { '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
+  var pages = { '中科15B': 'sales-15b.html', '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
   if (mine.length === 1) return location.replace(pages[mine[0]]);
-  show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的店別，請告訴主管。' })]));
+  show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的部門，請告訴主管。' })]));
 }
 
 var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [profileView, '我的資料'], payslip: [null, '薪資條'], news: [newsView, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [announceView, '發公告'] };
@@ -334,8 +363,9 @@ function start() {
     ME = j;
     if (!j.ok) return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { location.reload(); } })]));
     if (j.state === 'new') return bindView();
-    if (j.state !== '在職') return stateView();
+    if (j.state !== '在職' && j.state !== '未確認') return stateView();
     var p = page(); document.title = PAGES[p][1];
+    if (j.state === '未確認' && (p === 'news' || p === 'payslip')) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '確認身分後會開放。' }));
     if (j.buttons.indexOf(p) < 0) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '你沒有這個功能的權限。' }));
     if (!PAGES[p][0]) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '這個功能還在做，之後會開放。' }));
     PAGES[p][0]();
