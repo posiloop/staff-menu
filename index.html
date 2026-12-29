@@ -200,6 +200,8 @@ function pill(t, retry) { var p = document.getElementById('pill'); p.hidden = !t
 function today() { return new Date(Date.now() + 288e5).toISOString().slice(0, 10); }
 
 /* 綁定 */
+/* 第一次進來：在職員工用專用連結（?old=1）才有表單；歡迎圖卡那條給新員工，填資料頁還沒開放 */
+function newView() { if (query().get('old') === '1') return bindView(); show(head('益循員工選單'), el('div', { cls: 'card' }, [el('p', { style: 'margin:0', textContent: '新員工填資料還沒開放，請問主管。' })])); }
 function bindView() {
   var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' });
   var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.depts.map(function (x) { return x.co; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) {
@@ -210,7 +212,7 @@ function bindView() {
     [[name, !!name.value.trim()], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
     if (!ok) return tell('請填好紅色的欄位');
     go.disabled = true;
-    api('bind', { name: name.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) load(page()); else tell(j.error); });
+    api('bind', { name: name.value, store: store.value, via: 'old' }).then(function (j) { go.disabled = false; if (j.ok) load(page()); else tell(j.error); });
   } });
   show(head('第一次使用，請先填資料'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要填一次，送出後就能打卡。' }),
     el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 's', textContent: '部門' }), store, go]));
@@ -418,14 +420,17 @@ function accessView(r, again) {
   var j = CACHE.members, x = r.x, p = r.p, y = window.scrollY; if (!j) return load('members', true);
   function redraw() { accessView(r, true); }
   function put(k) { Object.assign(x, k.item); }
-  function act(t, cls, hint) { return el('button', { cls: cls, textContent: t, on: function (e) {
-    var b = e.currentTarget; ask(t + '：' + x.name, hint, t, cls).then(function (ok) { if (!ok) return; b.disabled = true; api('decideMember', { key: x.key, result: t }).then(function (k) { b.disabled = false; if (!k.ok) return tell(k.error); put(k); redraw(); }); });
+  function act(t, cls, hint, id) { return el('button', { cls: cls, textContent: t, on: function (e) {
+    var b = e.currentTarget; ask(t + '：' + x.name, hint, t, cls).then(function (ok) { if (!ok) return; b.disabled = true; api('decideMember', { key: x.key, result: t, empId: id || '' }).then(function (k) { b.disabled = false; if (!k.ok) return tell(k.error); put(k); if (id && x.empId === id) { hit.linked = true; r.p = hit; } redraw(); }); });
   } }); }
+  /* 主檔剛好一位同名、還沒被對走，按「確認」就一起對好 */
+  var twins = x && x.status === '未確認' ? (j.people || []).filter(function (e) { return e.name === x.name; }) : [], hit = twins.length === 1 && twins[0].id && !twins[0].linked && !j.items.some(function (y) { return y.empId === twins[0].id; }) ? twins[0] : null;
+  var tip = !j.master ? '' : hit ? '\n\n會一起對到員工主檔：\n' + [hit.name, hit.id, hit.co, hit.dept, hit.title].filter(Boolean).join('　') + '\n確認後，這個帳號看得到這份資料的薪資、薪資條、證號和帳號。' : '\n\n' + (!j.people ? '主檔現在讀不到' : !twins.length ? '主檔找不到同名的人' : twins.length > 1 ? '主檔有 ' + twins.length + ' 位同名' : twins[0].id ? '主檔這個人已經對到別的帳號' : '主檔這個人還沒有工號') + '，這次不會對。確認後要再按「對員工主檔」。';
   var top = el('div', { cls: 'card', id: 'who' }, [el('div', { cls: 'who' }, [face(p ? p.name : x.name, p ? p.co : x.co), el('div', {}, [el('b', { textContent: p ? p.name : x.name }),
     el('div', { cls: 'mut', textContent: p ? [p.co, p.dept, p.title].filter(Boolean).join('　') : x.co + '　' + x.store }), el('div', { cls: 'mut', textContent: x ? 'LINE：' + x.line + '（' + x.status + '）' : '還沒加 LINE 官方帳號，加了才能設定權限' })])])]);
   var cards = [top];
   if (p) top.append(el('button', { cls: 'line', style: 'margin-top:14px', textContent: '看個資', on: function () { personView(p, redraw); } }));
-  if (x && x.status === '未確認') top.append(el('div', { cls: 'row', style: 'margin-top:14px' }, [act('不是員工', 'red', '這個帳號會停用，紀錄會保留。'), act('確認', '', x.co + ' ' + x.store + '，LINE：' + x.line + '\n確認後看得到公告欄。')]));
+  if (x && x.status === '未確認') top.append(el('div', { cls: 'row', style: 'margin-top:14px' }, [act('不是員工', 'red', '這個帳號會停用，紀錄會保留。'), act('確認', '', '他填的部門：' + x.co + ' ' + x.store + '\nLINE 名稱：' + x.line + tip + '\n\n權限先給一般員工，打卡地點照他填的部門。', hit && hit.id)]));
   if (x && x.status === '停用') top.append(el('div', { style: 'margin-top:14px' }, act('恢復', 'gray', '恢復成未確認，可以打卡。')));
   if (x && x.status === '在職') {
     if (j.master) cards.push(el('div', { cls: 'card', id: 'emp' }, [el('h2', { cls: 'sec', textContent: '員工主檔' }), el('p', { style: 'margin:0 0 12px', textContent: x.empId ? '已對到 ' + (p ? p.name + ' ' : '') + x.empId : '還沒對。對好以後，本人才看得到自己的資料和薪資條。' }),
@@ -656,7 +661,7 @@ function load(p, fresh) {
       VIEW = ''; return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { load(p); } })]));
     }
     pill(''); var d = j.data; delete j.data; ME = j;
-    if (j.state !== '在職' && j.state !== '未確認') { VIEW = ''; CACHE = {}; SEEN = {}; SLIPS = {}; try { localStorage.removeItem(KEY); } catch (e) {} return j.state === 'new' ? bindView() : stateView(); }
+    if (j.state !== '在職' && j.state !== '未確認') { VIEW = ''; CACHE = {}; SEEN = {}; SLIPS = {}; try { localStorage.removeItem(KEY); } catch (e) {} return j.state === 'new' ? newView() : stateView(); }
     if (d && !d.ok) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: d.error }));
     if (d) { CACHE[p] = d; GOT[p] = Date.now(); }
     save(); ahead(p); report(drawn);
