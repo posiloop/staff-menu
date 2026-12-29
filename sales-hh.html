@@ -1556,7 +1556,7 @@ async function submit(){
       restoreBtn();
       return;
     }
-    const payload = [{ type:'text', text }];
+    const payload = [await STAFF_SALES.choose(d, text, '')];
     try{
       await liff.sendMessages(payload);
     } catch(sendErr){
@@ -1566,8 +1566,7 @@ async function submit(){
         if (editingRecord){ editingRecord = null; removeEditBanner(); }
         stmtCache = null; fetchStatement(STATE.iso);
         errBox.innerHTML = '✅ 你的業績已存入系統累積表（數字已記錄）。<br>' +
-          '<small>⚠️ 但<b>電腦版 LINE 無法把回報自動貼到群組聊天室</b>（LINE 平台限制：傳訊功能需從手機版聊天室開啟）。<br>' +
-          '若需要在群組顯示，請改用<b>手機版</b>開同一天再送一次（會偵測同日、按「修改」即可、不會重複）。</small>';
+          '<small>但卡片沒有放進對話框。請從官方帳號的選單打開，卡片才會出現。</small>';
         restoreBtn();
         return;
       }
@@ -1594,7 +1593,7 @@ async function submit(){
   }
 }
 
-boot();
+boot().then(STAFF_SALES.open);
 </script>
 </body>
 </html>
