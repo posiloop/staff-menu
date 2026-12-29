@@ -106,8 +106,9 @@ function bindView() {
     el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 'p', textContent: '手機末 4 碼' }), p4, el('label', { htmlFor: 's', textContent: '店別' }), store, go]));
 }
 function stateView() {
-  var t = { '待核准': '已送出，等主管核准。核准後再打開就能用。', '離職': '這個帳號已停用。' }[ME.state] || '目前不能使用，請問主管。';
+  var t = { '待核准': '已送出，等主管核准。核准後再打開就能用。' }[ME.state] || '目前不能使用，請問主管。';
   var kids = [el('p', { textContent: t })];
+  if (ME.state === '離職') kids = [el('p', { textContent: '這個帳號已停用。回來上班的話，請重新綁定，主管核准後就能用。' }), el('button', { textContent: '重新綁定', on: bindView })];
   if (ME.state === '退回') kids = [el('p', { textContent: '綁定資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: function () { ME.stores = ME.stores || CFG.stores; bindView(); } })];
   show(head('益循員工選單'), el('div', { cls: 'card' }, kids));
 }
