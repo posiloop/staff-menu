@@ -101,7 +101,15 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none;position:relative}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;width:auto;min-height:44px;padding:8px 16px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;color:inherit;font-size:16px;margin:0;padding:12px 0;border-top:1px solid var(--line)}.sw input{flex:none;margin:0;width:26px;height:26px}
-.slipimg{display:block;width:100%;border-radius:10px}
+.slipimg{display:block;width:100%;border-radius:6px}
+/* 薪資條：上面選月份，下面一張紙 */
+.pay{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px 74px;color:#4a3300;background:linear-gradient(160deg,#fdf3cf,#f6dc92)}
+.pay i{position:absolute;right:-26px;top:-22px;opacity:.16;transform:rotate(-14deg)}.pay i svg{width:190px;height:190px;stroke-width:1.4}
+.pay .cap{position:relative;font-size:17px;font-weight:700}.pay .when{position:relative;margin:6px 0 12px}.pay .when small{display:block;font-size:16px;font-weight:600}.pay .when div{display:flex;align-items:center;gap:12px}.pay .when b{font-size:52px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.pay .new{background:#7a5200;color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:3px 12px}
+.pay label{position:relative;color:#5d4100;margin:0 0 6px;font-weight:600}.pay select{position:relative;border:0;border-radius:14px;font-weight:700;font-size:17px;box-shadow:0 2px 8px rgba(110,74,0,.18)}
+.paper{position:relative;background:#fff;border-radius:18px;margin:-50px 10px 12px;padding:16px 10px 14px;box-shadow:0 8px 22px rgba(72,50,0,.16)}.paper:before{content:"";position:absolute;left:18px;right:18px;top:7px;border-top:2px dashed #ecd9a4}.paper.msg{padding:40px 18px}
+#paper .sk{margin:-50px 10px 12px;position:relative}
 .wait button{pointer-events:none}
 /* 下方切換列 */
 #nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
@@ -115,6 +123,12 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .wheel .col div{height:40px;line-height:40px;font-size:22px;scroll-snap-align:center;font-variant-numeric:tabular-nums}
 .wheel:after{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border:2px solid var(--g);border-radius:12px;background:rgba(7,160,72,.08);pointer-events:none}
 .wheel:before{content:":";position:absolute;left:0;right:0;top:80px;line-height:38px;text-align:center;font-size:22px;font-weight:800}
+/* 新員工填資料 */
+.jt{display:flex;align-items:center;gap:12px;margin:0 0 4px}.jt b{display:block;font-size:18px;line-height:1.35;font-weight:800}.jt small{display:block;color:var(--mut);font-size:13px;line-height:1.45}
+.req{color:var(--red);font-weight:700}.ups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.up{position:relative;margin:0;border:2px dashed #a9cdb5;border-radius:16px;background:#f5fbf6;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;color:var(--gd);font-size:15px;font-weight:700;line-height:1.35;overflow:hidden;cursor:pointer}
+.up input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;padding:0;cursor:pointer}.up:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.up small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.up img{width:100%;height:92px;object-fit:cover;border-radius:10px}.up.done{border-style:solid;border-color:var(--g);background:#fff}
 /* 等資料時先畫出版面 */
 .sk{border-radius:20px;background:linear-gradient(100deg,#e2e9e3 40%,#f4f8f4 50%,#e2e9e3 60%);background-size:220% 100%;animation:k 1.3s linear infinite;margin-bottom:14px}
 @keyframes k{from{background-position:120% 0}to{background-position:-100% 0}}
@@ -177,7 +191,7 @@ var ICON = {
 };
 ICON.work = '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'; ICON.shield = '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
 ICON.coin = '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9c-1-1-6-1.500-6 1s6 1.500 6 4-5 2-6 1"/>'; ICON.bank = '<path d="M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>'; ICON.heart = '<path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3.500-2 6.500-9 11.500z"/>';
-ICON.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>'; ICON.pin = '<path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>'; ICON.note = '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>';
+ICON.camera = '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>'; ICON.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>'; ICON.pin = '<path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>'; ICON.note = '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>';
 /* 顏色：[底, 字]，字在底上都看得清楚 */
 var TINT = { green: ['#dcf3e4', '#17603a'], blue: ['#dfeafc', '#1d4fa8'], teal: ['#d6f1f1', '#0c5c62'], gold: ['#fcefc9', '#7a5200'], vio: ['#ebe4fb', '#5a34a8'], red: ['#fde3df', '#a32a1c'], orange: ['#fde7d2', '#8f4406'], gray: ['#e8ecea', '#45544c'] };
 var SECS = { '工作': ['work', 'green'], '個人': ['profile', 'blue'], '投保': ['shield', 'teal'], '薪資': ['coin', 'gold'], '匯款帳戶': ['bank', 'vio'], '緊急聯絡人': ['heart', 'red'], '特休': ['sun', 'orange'], '打卡': ['pin', 'green'], '備註': ['note', 'gray'] };
@@ -201,7 +215,81 @@ function today() { return new Date(Date.now() + 288e5).toISOString().slice(0, 10
 
 /* 綁定 */
 /* 第一次進來：在職員工用專用連結（?old=1）才有表單；歡迎圖卡那條給新員工，填資料頁還沒開放 */
-function newView() { if (query().get('old') === '1') return bindView(); show(head('益循員工選單'), el('div', { cls: 'card' }, [el('p', { style: 'margin:0', textContent: '新員工填資料還沒開放，請問主管。' })])); }
+function newView() { if (query().get('old') === '1') return bindView(); if (JOIN_OPEN) return joinView(); show(head('益循員工選單'), el('div', { cls: 'card' }, [el('p', { style: 'margin:0', textContent: '新員工填資料還沒開放，請問主管。' })])); }
+var JOIN_OPEN = false;   /* 建全看過畫面、送出接好後才開 */
+/* 新員工填資料：內容跟 yixun-bot/onboard.py 一樣（建全 46839 說沿用）。填到一半不存手機，證號和帳號不留在別人的手機裡 */
+var JOIN = [
+  ['基本資料', 'profile', 'blue', '', [['name', '姓名（本名）', 1, 'text', ''], ['id_no', '身分證字號', 1, 'text', '例：A123456789'], ['birthday', '出生年月日', 1, 'date', ''], ['phone', '手機', 1, 'tel', '例：0912345678'], ['email', '電子信箱', 1, 'email', ''], ['addr_reg', '戶籍地址', 1, 'text', ''], ['addr_mail', '通訊地址', 0, 'text', '跟戶籍一樣可不填'], ['blood', '血型', 1, ['A', 'B', 'O', 'AB', '不清楚'], '']]],
+  ['緊急聯絡人', 'heart', 'red', '', [['ec_name', '姓名', 1, 'text', ''], ['ec_rel', '與本人關係', 1, 'text', '例：母親'], ['ec_phone', '電話', 1, 'tel', '']]],
+  ['健保眷屬', 'shield', 'teal', '要跟你一起加保的家人', [['nhi_dep', '人數', 1, ['0', '1', '2', '3', '4', '5'], ''], ['nhi_dep_info', '眷屬資料', 0, 'area', '每位一行：姓名／關係／身分證字號／生日']]],
+  ['薪資轉帳', 'bank', 'vio', '照存摺封面填', [['bank', '銀行', 1, 'text', '例：國泰世華'], ['bank_branch', '分行', 0, 'text', '例：板橋分行'], ['bank_acct', '帳號', 1, 'num', '前面的 0 也要填']]]
+];
+var PHOTO = [['id_front', '身分證正面', 1], ['id_back', '身分證反面', 1], ['bankbook', '存摺封面', 1], ['health', '體檢報告', 0]];
+function secHead(t, icon, c, sub) { return el('div', { cls: 'jt' }, [tint(el('span', { cls: 'tint' }, [ico(icon)]), c), el('div', {}, [el('b', { textContent: t }), sub ? el('small', { textContent: sub }) : null])]); }
+function joinView() {
+  var F = {}, files = {}, names = {};
+  function mark(t, must) { return [t, must ? el('span', { cls: 'req', textContent: ' *' }) : null]; }
+  var cards = JOIN.map(function (g) {
+    var kids = [secHead(g[0], g[1], g[2], g[3])];
+    g[4].forEach(function (f) {
+      var id = 'j-' + f[0], x;
+      if (Array.isArray(f[3])) x = el('select', { id: id }, [el('option', { value: '', textContent: '請選擇' })].concat(f[3].map(function (o) { return el('option', { value: o, textContent: o }); })));
+      else if (f[3] === 'area') x = el('textarea', { id: id, placeholder: f[4], maxLength: 500 });
+      else x = el('input', { id: id, type: f[3] === 'num' ? 'text' : f[3], placeholder: f[4], maxLength: 100, autocomplete: 'off' });
+      if (f[3] === 'num') x.inputMode = 'numeric';
+      x.addEventListener('input', function () { x.classList.remove('bad'); });
+      F[f[0]] = x; names[f[0]] = [g[0] === '緊急聯絡人' ? '緊急聯絡人' + f[1] : f[1], f[2]];
+      kids.push(el('div', { id: id + '-w' }, [el('label', { htmlFor: id }, mark(f[1], f[2])), x]));
+    });
+    return el('div', { cls: 'card' }, kids);
+  });
+  var tiles = PHOTO.map(function (p) {
+    var many = p[0] === 'health', input = el('input', { type: 'file', accept: many ? 'image/*,application/pdf' : 'image/*', multiple: many, 'aria-label': p[1] }), box = el('div', { cls: 'up', id: 'u-' + p[0] });
+    function draw() {
+      var n = (files[p[0]] || []).length; box.className = 'up' + (n ? ' done' : '');
+      var pic = !many && n ? el('img', { alt: '', src: URL.createObjectURL(files[p[0]][0]) }) : ico(n ? 'review' : many ? 'note' : 'camera');
+      box.replaceChildren(pic, el('div', {}, mark(p[1], p[2]).concat(el('small', { textContent: n ? (many ? '已選 ' + n + ' 個檔，點一下可以重選' : '點一下可以重拍') : many ? '照片或 PDF，可以之後補' : '點一下拍照或選照片' }))), input);
+    }
+    input.addEventListener('change', function () { if (!input.files.length) return; files[p[0]] = [].slice.call(input.files, 0, many ? 6 : 1); draw(); });
+    draw(); return box;
+  });
+  function deps() { var on = +F.nhi_dep.value > 0; document.getElementById('j-nhi_dep_info-w').hidden = !on; names.nhi_dep_info[1] = on ? 1 : 0; }
+  F.nhi_dep.addEventListener('change', deps);
+  var agree = el('input', { type: 'checkbox', id: 'j-ok' });
+  var go = el('button', { textContent: '送出', on: function () {
+    var bad = [], first = null;
+    function no(x, t) { bad.push(t); x.classList.add('bad'); first = first || x; }
+    F.id_no.value = F.id_no.value.trim().toUpperCase();
+    Object.keys(F).forEach(function (k) { var v = F[k].value.trim(); if (names[k][1] && !v) no(F[k], names[k][0]); });
+    if (F.id_no.value && !/^[A-Z][12890A-D]\d{8}$/.test(F.id_no.value)) no(F.id_no, '身分證字號格式不對');
+    if (F.bank_acct.value.trim() && !/^[\d\- ]{6,20}$/.test(F.bank_acct.value.trim())) no(F.bank_acct, '帳號只能填數字');
+    PHOTO.forEach(function (p, i) { if (p[2] && !(files[p[0]] || []).length) no(tiles[i], p[1] + '照片'); });
+    if (bad.length) return tell(bad.join('、'), '還有 ' + bad.length + ' 項要填').then(function () { first.scrollIntoView({ block: 'center' }); });
+    if (!agree.checked) return tell('請先勾選同意，才能送出。');
+    var d = {}; Object.keys(F).forEach(function (k) { d[k] = F[k].value.trim(); }); go.disabled = true; go.textContent = '上傳中，請不要關掉';
+    sendJoin(d, files).then(function (j) { if (j.ok) return joinDone(); go.disabled = false; go.textContent = '送出'; tell(j.error || '沒有送成功，請再按一次。'); });
+  } });
+  show(head('新員工填資料'), el('div', { cls: 'card' }, [el('p', { style: 'margin:0 0 6px;font-weight:700', textContent: '歡迎加入！大約 5 分鐘可以填完。' }), el('p', { cls: 'mut', style: 'margin:0', textContent: '請先準備身分證和存摺。資料只用來辦加保、匯薪水和簽約，只有負責人事的主管看得到。' })]),
+    cards[0], cards[1], cards[2], cards[3],
+    el('div', { cls: 'card' }, [secHead('證件照片', 'camera', 'green', '拍清楚、不要反光，四個角都要拍到'), el('div', { cls: 'ups' }, tiles)]),
+    el('div', { cls: 'card' }, [el('label', { htmlFor: 'j-ok', style: 'display:flex;align-items:flex-start;margin:0 0 16px;color:var(--ink);font-size:15px' }, [agree, el('span', { textContent: '以上是我本人的資料，我同意公司用來辦理到職手續。' })]), go]));
+  deps();
+}
+function joinDone() { show(head('新員工填資料'), el('div', { cls: 'card', style: 'text-align:center;padding:30px 20px' }, [tint(el('span', { cls: 'tint' }, [ico('review')]), 'green'), el('h2', { style: 'margin:12px 0 6px;font-size:22px', textContent: '已收到，謝謝！' }), el('p', { cls: 'mut', style: 'margin:0', textContent: '主管看過後，你再打開這個連結就能打卡。資料填錯了請跟主管說。' })])); }
+/* 覆核：主管看過、選部門，按通過才寫進員工主檔 */
+function joinReview(r, done) {
+  var pick = el('select', { id: 'jr-d' }, [el('option', { value: '', textContent: '請選擇' })].concat(r.depts.map(function (x) { return el('option', { value: x.id, textContent: x.co + '　' + x.name }); })));
+  var fold = JOIN.map(function (g, i) {
+    var b = g[4].filter(function (f) { return r.d[f[0]]; }).map(function (f) { return el('div', { cls: 'kv' }, [el('span', { textContent: f[1].replace('（本名）', '') }), el('b', { textContent: r.d[f[0]] })]); });
+    return el('details', { cls: 'fold', open: i === 0 }, [el('summary', {}, [tint(el('span', { cls: 'tint' }, [ico(g[1])]), g[2]), el('div', {}, [el('b', { textContent: g[0] })])]), el('div', { cls: 'bd' }, b)]);
+  });
+  show(head('新員工覆核', done), el('div', { cls: 'card who' }, [face(r.d.name, '益循生活'), el('div', {}, [el('b', { style: 'font-size:20px', textContent: r.d.name }), el('div', { cls: 'mut', textContent: 'LINE：' + r.line }), el('div', { cls: 'mut', textContent: r.time + ' 送出' })])]),
+    fold[0], fold[1], fold[2], fold[3],
+    el('div', { cls: 'card' }, [secHead('證件照片', 'camera', 'green', '跟上面的資料對一下'), el('div', { cls: 'ups' }, PHOTO.map(function (p) { var u = r.photo[p[0]]; return el('div', { cls: 'up' + (u ? ' done' : ''), style: 'cursor:default' }, [u ? el('img', { alt: p[1], src: u }) : null, el('div', {}, [p[1], u ? null : el('small', { textContent: '還沒交' })])]); }))]),
+    el('div', { cls: 'card' }, [el('label', { htmlFor: 'jr-d', style: 'margin-top:0', textContent: '部門' }), pick, el('p', { cls: 'mut', textContent: '通過後會寫進員工主檔（未報到），同時開好一般員工權限。到職日、薪資、投保之後再填。' }),
+      el('div', { cls: 'row' }, [el('button', { cls: 'red', textContent: '退回' }), el('button', { textContent: '通過', on: function () { if (!pick.value) { pick.classList.add('bad'); tell('請先選部門'); } } })])]));
+}
+function sendJoin() { return Promise.resolve({ ok: false, error: '還沒開放送出。' }); }   /* 送出和覆核：建全看過畫面再接 */
 function bindView() {
   var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' });
   var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.depts.map(function (x) { return x.co; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) {
@@ -383,7 +471,7 @@ function tabsOf(j) {
   return out;
 }
 function personRow(r, j) {
-  var p = r.p, x = r.x, name = p ? p.name : x.name, line = !x ? '還沒加 LINE' : x.status === '未確認' ? '等你確認' : x.status !== '在職' ? x.status : j.master && !x.empId ? '還沒對主檔' : x.role;
+  var p = r.p, x = r.x, name = p ? p.name : x.name, line = !x ? '還沒填資料' : x.status === '未確認' ? '等你確認' : x.status !== '在職' ? x.status : j.master && !x.empId ? '還沒對主檔' : x.role;
   return el('button', { cls: 'person', on: function () { accessView(r); } }, [face(name, p ? p.co : x.co), el('div', {}, [el('b', { textContent: name }),
     el('div', { cls: 'mut', textContent: p ? [p.status === '在職' ? '' : p.status, p.title, p.type, p.id || '還沒有工號'].filter(Boolean).join('　') : 'LINE：' + x.line })]),
     el('span', { cls: 'tag' + (!x ? '' : x.status === '在職' && (x.empId || !j.master) ? ' ok' : ' no'), textContent: line })]);
@@ -427,7 +515,7 @@ function accessView(r, again) {
   var twins = x && x.status === '未確認' ? (j.people || []).filter(function (e) { return e.name === x.name; }) : [], hit = twins.length === 1 && twins[0].id && !twins[0].linked && !j.items.some(function (y) { return y.empId === twins[0].id; }) ? twins[0] : null;
   var tip = !j.master ? '' : hit ? '\n\n會一起對到員工主檔：\n' + [hit.name, hit.id, hit.co, hit.dept, hit.title].filter(Boolean).join('　') + '\n確認後，這個帳號看得到這份資料的薪資、薪資條、證號和帳號。' : '\n\n' + (!j.people ? '主檔現在讀不到' : !twins.length ? '主檔找不到同名的人' : twins.length > 1 ? '主檔有 ' + twins.length + ' 位同名' : twins[0].id ? '主檔這個人已經對到別的帳號' : '主檔這個人還沒有工號') + '，這次不會對。確認後要再按「對員工主檔」。';
   var top = el('div', { cls: 'card', id: 'who' }, [el('div', { cls: 'who' }, [face(p ? p.name : x.name, p ? p.co : x.co), el('div', {}, [el('b', { textContent: p ? p.name : x.name }),
-    el('div', { cls: 'mut', textContent: p ? [p.co, p.dept, p.title].filter(Boolean).join('　') : x.co + '　' + x.store }), el('div', { cls: 'mut', textContent: x ? 'LINE：' + x.line + '（' + x.status + '）' : '還沒加 LINE 官方帳號，加了才能設定權限' })])])]);
+    el('div', { cls: 'mut', textContent: p ? [p.co, p.dept, p.title].filter(Boolean).join('　') : x.co + '　' + x.store }), el('div', { cls: 'mut', textContent: x ? 'LINE：' + x.line + '（' + x.status + '）' : '還沒用在職員工連結填資料，填完才能設定權限' })])])]);
   var cards = [top];
   if (p) top.append(el('button', { cls: 'line', style: 'margin-top:14px', textContent: '看個資', on: function () { personView(p, redraw); } }));
   if (x && x.status === '未確認') top.append(el('div', { cls: 'row', style: 'margin-top:14px' }, [act('不是員工', 'red', '這個帳號會停用，紀錄會保留。'), act('確認', '', '他填的部門：' + x.co + ' ' + x.store + '\nLINE 名稱：' + x.line + tip + '\n\n權限先給一般員工，打卡地點照他填的部門。', hit && hit.id)]));
@@ -542,21 +630,24 @@ function profileView(j) {
 function ymText(ym) { var p = ym.split('-'); return p[0] - 1911 + ' 年 ' + +p[1] + ' 月'; }
 function payslipView(j) {
   if (!j) return load('payslip', true);
-  show.apply(null, [head('薪資條')].concat(j.items.map(function (i) {
-    return el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: ymText(i.ym) }), i.ready ? el('button', { style: 'margin-top:8px', textContent: '看薪資條', on: function () { slipView(i.ym); } }) : el('p', { style: 'margin:0', textContent: '暫時無法顯示，請洽詢主管' })]);
-  }), j.note ? el('div', { cls: 'card', textContent: j.note }) : [], el('p', { cls: 'mut', style: 'text-align:center', textContent: '金額有問題請告訴主管。' })));
-}
-function slipView(ym) {
-  var box = el('div', {}, el('div', { cls: 'sk', style: 'height:420px' }));
-  show(head(ymText(ym) + '薪資條', true), box); push(function () { payslipView(CACHE.payslip); });
-  function draw(img) {
-    box.replaceChildren(el('div', { cls: 'card', style: 'padding:8px' }, el('img', { cls: 'slipimg', alt: ymText(ym) + '薪資條', src: 'data:image/png;base64,' + img })), el('p', { cls: 'mut', style: 'text-align:center', textContent: '兩指放大看。' }));
+  var foot = el('p', { cls: 'mut', style: 'text-align:center', textContent: '金額有問題請告訴主管。' });
+  if (!j.items.length) return show(head('薪資條'), el('div', { cls: 'card', textContent: j.note || '還沒有薪資條。' }), foot);
+  var now = j.items[0].ym, big = el('b'), tag = el('span', { cls: 'new', textContent: '最新' }), box = el('div', { id: 'paper' });
+  var pick = el('select', { id: 'ym', 'aria-label': '選月份' }, j.items.map(function (i, n) { return el('option', { value: i.ym, textContent: ymText(i.ym) + (n ? '' : '（最新）') }); }));
+  function paper(kids, cls) { box.replaceChildren(el('div', { cls: 'paper' + (cls || '') }, kids)); }
+  function draw(ym) {
+    now = ym; big.textContent = +ym.slice(5) + ' 月'; year.textContent = ym.slice(0, 4) - 1911 + ' 年'; tag.hidden = ym !== j.items[0].ym;
+    var it = j.items.filter(function (i) { return i.ym === ym; })[0];
+    if (!it.ready) return paper(el('p', { style: 'margin:0;text-align:center', textContent: '暫時無法顯示，請洽詢主管' }), ' msg');
+    if (SLIPS[ym]) return paper(el('img', { cls: 'slipimg', alt: ymText(ym) + '薪資條', src: 'data:image/png;base64,' + SLIPS[ym] }));   /* 這次打開看過的，不用再讀 */
+    box.replaceChildren(el('div', { cls: 'sk', style: 'height:300px' }));
+    api('payslipShow', { ym: ym }).then(function (r) { if (r.ok) SLIPS[ym] = r.img; if (now !== ym) return; if (r.ok) return draw(ym); paper(el('p', { style: 'margin:0;text-align:center', textContent: r.error }), ' msg'); });   /* 讀到一半換月份，舊的不畫 */
   }
-  if (SLIPS[ym]) return draw(SLIPS[ym]);   /* 這次打開看過的，不用再讀 */
-  api('payslipShow', { ym: ym }).then(function (r) {
-    if (!r.ok) return box.replaceChildren(el('div', { cls: 'card', textContent: r.error }));
-    SLIPS[ym] = r.img; draw(r.img);
-  });
+  var year = el('small');
+  pick.addEventListener('change', function () { draw(pick.value); });
+  var art = el('i', { 'aria-hidden': 'true' }, [ico('coin')]);
+  show(el('div', { cls: 'pay' }, [art, el('div', { cls: 'cap', textContent: '薪資條' }), el('div', { cls: 'when' }, [year, el('div', {}, [big, tag])]), el('label', { htmlFor: 'ym', textContent: '看其他月份' }), pick]), box, el('p', { cls: 'mut', style: 'text-align:center;margin:0 0 4px', textContent: '兩指放大看。' }), foot);
+  draw(now);
 }
 
 /* 公告 */
