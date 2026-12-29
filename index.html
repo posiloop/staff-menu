@@ -94,7 +94,9 @@ function head(t, onBack) { return el('div', {}, [onBack ? el('button', { cls: 'g
 /* 綁定 */
 function bindView() {
   var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' });
-  var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.stores.map(function (s) { return el('option', { value: s, textContent: s }); })));
+  var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.depts.map(function (x) { return x.co; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) {
+    return el('optgroup', { label: c }, ME.depts.filter(function (x) { return x.co === c; }).map(function (x) { return el('option', { value: x.id, textContent: x.name }); }));
+  })));
   var go = el('button', { textContent: '送出', style: 'margin-top:20px', on: function () {
     var ok = true;
     [[name, !!name.value.trim()], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
@@ -108,7 +110,7 @@ function bindView() {
 function stateView() {
   var kids = [el('p', { textContent: '目前不能使用，請問主管。' })];
   if (ME.state === '離職') kids = [el('p', { textContent: '這個帳號已停用。回來上班的話，請重新填一次資料。' }), el('button', { textContent: '重新填資料', on: bindView })];
-  if (ME.state === '退回') kids = [el('p', { textContent: '資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: function () { ME.stores = ME.stores || CFG.stores; bindView(); } })];
+  if (ME.state === '退回') kids = [el('p', { textContent: '資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: bindView })];
   show(head('益循員工選單'), el('div', { cls: 'card' }, kids));
 }
 
@@ -259,13 +261,13 @@ function membersView() {
     if (!j.ok) return show(head('全部名單'), el('div', { cls: 'card', textContent: j.error }));
     var rank = { '未確認': 0, '在職': 1, '停用': 2, '退回': 3, '離職': 4 };
     j.items.sort(function (a, b) { return rank[a.status] - rank[b.status]; });
-    var hint = { '確認': function (x) { return x.store + '，LINE：' + x.line + '\n確認後看得到公告欄。'; }, '不是員工': function () { return '這個帳號會停用，紀錄會保留。'; }, '恢復': function () { return '恢復成未確認，可以打卡。'; }, '離職': function () { return '停用後就不能再打卡，紀錄會保留。'; } };
+    var hint = { '確認': function (x) { return x.co + ' ' + x.store + '，LINE：' + x.line + '\n確認後看得到公告欄。'; }, '不是員工': function () { return '這個帳號會停用，紀錄會保留。'; }, '恢復': function () { return '恢復成未確認，可以打卡。'; }, '離職': function () { return '停用後就不能再打卡，紀錄會保留。'; } };
     function act(x, r, cls) { return el('button', { cls: cls, textContent: r, on: function () {
       ask(r + '：' + x.name, hint[r](x), r, cls).then(function (y) { if (!y) return; spin(); api('decideMember', { key: x.key, result: r }).then(function (k) { membersView(); if (!k.ok) tell(k.error); }); });
     } }); }
     show(head('全部名單'), el('div', { cls: 'card' }, j.items.map(function (x) {
       return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : x.status === '未確認' ? ' no' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }),
-        el('div', { cls: 'mut', textContent: 'LINE：' + x.line }), x.status === '在職' ? el('div', { cls: 'mut', textContent: '身分：' + roleText(x) + (x.self ? '（你自己，不能改）' : '') }) : null,
+        el('div', { cls: 'mut', textContent: '隸屬：' + x.co + '　LINE：' + x.line }), x.status === '在職' ? el('div', { cls: 'mut', textContent: '身分：' + roleText(x) + (x.self ? '（你自己，不能改）' : '') }) : null,
         x.self ? null : x.status === '未確認' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '不是員工', 'red'), act(x, '確認', '')])
           : x.status === '在職' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '離職', 'gray'), el('button', { cls: 'line', textContent: '改身分', on: function () { roleView(x, j.stores); } })])
           : x.status === '停用' ? el('div', { style: 'margin-top:10px' }, act(x, '恢復', 'gray')) : null]);
@@ -278,7 +280,7 @@ function profileView() {
   spin('讀取中');
   api('profile').then(function (j) {
     if (!j.ok) return show(head('我的資料'), el('div', { cls: 'card', textContent: j.error }));
-    var rows = [['姓名', j.name], ['部門', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定打卡地點，請告訴主管']];
+    var rows = [['姓名', j.name], ['隸屬', j.co], ['部門', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定打卡地點，請告訴主管']];
     show(head('我的資料'), el('div', { cls: 'card' }, rows.map(function (r) { return el('div', { cls: 'item' }, [el('div', { cls: 'mut', textContent: r[0] }), el('b', { textContent: r[1] })]); })
       .concat(el('p', { cls: 'mut', style: 'margin:12px 0 0', textContent: '資料不對請告訴主管。' }))));
   });
@@ -350,7 +352,7 @@ function announceView() {
 
 /* 業績：各店用原本的頁面 */
 function salesView() {
-  var pages = { '中科15B': 'sales-15b.html', '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
+  var pages = { '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
   if (mine.length === 1) return location.replace(pages[mine[0]]);
   show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的部門，請告訴主管。' })]));
 }
