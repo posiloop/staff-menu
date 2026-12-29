@@ -103,12 +103,12 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;color:inherit;font-size:16px;margin:0;padding:12px 0;border-top:1px solid var(--line)}.sw input{flex:none;margin:0;width:26px;height:26px}
 .slipimg{display:block;width:100%;border-radius:6px}
 /* 薪資條：上面選月份，下面一張紙 */
-.pay{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px 74px;color:#4a3300;background:linear-gradient(160deg,#fdf3cf,#f6dc92)}
+.pay{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px 74px;color:#123d2b;background:linear-gradient(160deg,#e3f5e8,#a9dcbc)}
 .pay i{position:absolute;right:-26px;top:-22px;opacity:.16;transform:rotate(-14deg)}.pay i svg{width:190px;height:190px;stroke-width:1.4}
 .pay .cap{position:relative;font-size:17px;font-weight:700}.pay .when{position:relative;margin:6px 0 12px}.pay .when small{display:block;font-size:16px;font-weight:600}.pay .when div{display:flex;align-items:center;gap:12px}.pay .when b{font-size:52px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
-.pay .new{background:#7a5200;color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:3px 12px}
-.pay label{position:relative;color:#5d4100;margin:0 0 6px;font-weight:600}.pay select{position:relative;border:0;border-radius:14px;font-weight:700;font-size:17px;box-shadow:0 2px 8px rgba(110,74,0,.18)}
-.paper{position:relative;background:#fff;border-radius:18px;margin:-50px 10px 12px;padding:16px 10px 14px;box-shadow:0 8px 22px rgba(72,50,0,.16)}.paper:before{content:"";position:absolute;left:18px;right:18px;top:7px;border-top:2px dashed #ecd9a4}.paper.msg{padding:40px 18px}
+.pay .new{background:#1c6b48;color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:3px 12px}
+.pay label{position:relative;color:#1d4d38;margin:0 0 6px;font-weight:600}.pay select{position:relative;border:0;border-radius:14px;font-weight:700;font-size:17px;box-shadow:0 2px 8px rgba(16,70,45,.18)}
+.paper{position:relative;background:#fff;border-radius:18px;margin:-50px 10px 12px;padding:16px 10px 14px;box-shadow:0 8px 22px rgba(16,60,40,.16)}.paper:before{content:"";position:absolute;left:18px;right:18px;top:7px;border-top:2px dashed #b5dcc4}.paper.msg{padding:40px 18px}
 #paper .sk{margin:-50px 10px 12px;position:relative}
 .wait button{pointer-events:none}
 /* 下方切換列 */
@@ -195,7 +195,7 @@ ICON.camera = '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.
 /* 顏色：[底, 字]，字在底上都看得清楚 */
 var TINT = { green: ['#dcf3e4', '#17603a'], blue: ['#dfeafc', '#1d4fa8'], teal: ['#d6f1f1', '#0c5c62'], gold: ['#fcefc9', '#7a5200'], vio: ['#ebe4fb', '#5a34a8'], red: ['#fde3df', '#a32a1c'], orange: ['#fde7d2', '#8f4406'], gray: ['#e8ecea', '#45544c'] };
 var SECS = { '工作': ['work', 'green'], '個人': ['profile', 'blue'], '投保': ['shield', 'teal'], '薪資': ['coin', 'gold'], '匯款帳戶': ['bank', 'vio'], '緊急聯絡人': ['heart', 'red'], '特休': ['sun', 'orange'], '打卡': ['pin', 'green'], '備註': ['note', 'gray'] };
-var PTINT = { punch: 'green', news: 'red', profile: 'blue', payslip: 'gold', sales: 'orange', review: 'teal', menucard: 'vio', members: 'blue', announce: 'red' };
+var PTINT = { punch: 'green', news: 'red', profile: 'blue', payslip: 'green', sales: 'orange', review: 'teal', menucard: 'vio', members: 'blue', announce: 'red' };
 function tint(e, c) { var t = TINT[c] || TINT.gray; e.style.setProperty('--t', t[0]); e.style.setProperty('--c', t[1]); return e; }
 function ico(n) { var s = el('span', { cls: 'ico' }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; return s; }   /* 只放上面寫死的圖 */
 var CO = { '益循生活': '#07853d', '供應鏈達人': '#b4470f', '臺灣餐飲達人': '#1d5fd1' };
@@ -302,11 +302,12 @@ function bindView() {
     go.disabled = true;
     api('bind', { name: name.value, store: store.value, via: 'old' }).then(function (j) { go.disabled = false; if (j.ok) load(page()); else tell(j.error); });
   } });
-  show(head('第一次使用，請先填資料'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要填一次，送出後就能打卡。' }),
+  show(head('第一次使用，請先填資料'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要填一次。' }),
     el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 's', textContent: '部門' }), store, go]));
 }
 function stateView() {
   var kids = [el('p', { textContent: '目前不能使用，請問主管。' })];
+  if (ME.state === '未開放') kids = [el('p', { style: 'margin:0', textContent: ME.name + '，資料已收到。選單還沒開放，開放後會通知你。' })];
   if (ME.state === '離職') kids = [el('p', { textContent: '這個帳號已停用。回來上班的話，請重新填一次資料。' }), el('button', { textContent: '重新填資料', on: bindView })];
   if (ME.state === '退回') kids = [el('p', { textContent: '資料被退回，請確認後重新填寫。' }), el('button', { textContent: '重新填寫', on: bindView })];
   show(head('益循員工選單'), el('div', { cls: 'card' }, kids));
