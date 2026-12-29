@@ -244,6 +244,81 @@ function membersView() {
   });
 }
 
+/* 我的資料：只看得到自己綁定的 */
+function profileView() {
+  spin('讀取中');
+  api('profile').then(function (j) {
+    if (!j.ok) return show(head('我的資料'), el('div', { cls: 'card', textContent: j.error }));
+    var rows = [['姓名', j.name], ['店別', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒設定，請告訴主管']];
+    show(head('我的資料'), el('div', { cls: 'card' }, rows.map(function (r) { return el('div', { cls: 'item' }, [el('div', { cls: 'mut', textContent: r[0] }), el('b', { textContent: r[1] })]); })
+      .concat(el('p', { cls: 'mut', style: 'margin:12px 0 0', textContent: '資料不對請告訴主管。' }))));
+  });
+}
+
+/* 公告 */
+function siteText(s) { return s.indexOf('*') >= 0 ? '全部' : s.join('、'); }
+function newsCard(n, extra) {
+  var kids = [el('b', { style: 'font-size:18px', textContent: n.title }),
+    el('div', { cls: 'mut', textContent: dayText(n.time.slice(0, 10)) + ' ' + n.time.slice(11, 16) + '　' + n.by + '　' + siteText(n.sites) }),
+    el('div', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px', textContent: n.body })];
+  if (n.status === '下架') kids.unshift(el('div', {}, [el('span', { cls: 'tag no', textContent: '已下架' })]));
+  if (extra) kids.push(extra);
+  return el('div', { cls: 'card' }, kids);
+}
+function newsView() {
+  spin('讀取中');
+  api('news').then(function (j) {
+    if (!j.ok) return show(head('公告欄'), el('div', { cls: 'card', textContent: j.error }));
+    show.apply(null, [head('公告欄')].concat(j.items.length ? j.items.map(function (n) { return newsCard(n); }) : [el('div', { cls: 'card', textContent: '目前沒有公告。' })]));
+  });
+}
+function announceView() {
+  spin('讀取中');
+  api('newsAdmin').then(function (j) {
+    if (!j.ok) return show(head('發公告'), el('div', { cls: 'card', textContent: j.error }));
+    var id = newId(), picks = [], opts = (j.all ? ['*'] : []).concat(j.stores);
+    var title = el('input', { id: 'nt', maxLength: 40 }), body = el('textarea', { id: 'nb', maxLength: 1000, style: 'height:180px' });
+    function paint(bad) { box.querySelectorAll('button').forEach(function (b, k) { b.classList.toggle('on', picks.indexOf(opts[k]) >= 0); b.classList.toggle('bad', !!bad); }); }
+    var box = el('div', { cls: 'pick', id: 'ns', style: 'display:flex;flex-wrap:wrap;gap:10px' }, opts.map(function (s) {
+      return el('button', { style: 'flex:1 1 40%', textContent: s === '*' ? '全部' : s, on: function () {
+        var i = picks.indexOf(s);
+        if (i >= 0) picks.splice(i, 1);
+        else if (s === '*') picks = ['*'];
+        else picks = picks.filter(function (x) { return x !== '*'; }).concat(s);
+        paint();
+      } });
+    }));
+    var go = el('button', { style: 'margin-top:20px', textContent: '發布', on: function () {
+      var t = !!title.value.trim(), b = !!body.value.trim();
+      title.classList.toggle('bad', !t); body.classList.toggle('bad', !b); paint(!picks.length);
+      if (!t || !b || !picks.length) return tell('請填好紅色的欄位');
+      ask('發布公告', '發給：' + siteText(picks) + '\n標題：' + title.value.trim(), '發布').then(function (y) {
+        if (!y) return;
+        go.disabled = true;
+        api('newsPost', { sites: picks, title: title.value, body: body.value, reqId: id }).then(function (k) {
+          go.disabled = false;
+          if (!k.ok) return tell(k.error, '沒有發布成功');
+          announceView(); tell('員工現在看得到了。', '已發布');
+        });
+      });
+    } });
+    function off(n) {
+      return el('button', { cls: 'gray', style: 'margin-top:12px', textContent: '下架', on: function () {
+        ask('下架公告', n.title + '\n下架後員工看不到，紀錄會保留。', '下架', 'red').then(function (y) {
+          if (!y) return;
+          spin('正在下架');
+          api('newsOff', { id: n.id }).then(function (k) { announceView(); if (!k.ok) tell(k.error); });
+        });
+      } });
+    }
+    var form = el('div', { cls: 'card' }, [el('label', { style: 'margin-top:0', textContent: '發給' }), box,
+      el('label', { htmlFor: 'nt', textContent: '標題（最多 40 字）' }), title, el('label', { htmlFor: 'nb', textContent: '內容（最多 1000 字）' }), body, go]);
+    show.apply(null, [head('發公告'), form, el('p', { cls: 'mut', textContent: '發過的公告' })].concat(j.items.length ? j.items.map(function (n) {
+      return newsCard(n, n.status === '上架' ? off(n) : el('div', { cls: 'mut', style: 'margin-top:10px', textContent: '下架：' + n.offBy + '　' + n.offAt.slice(0, 16) }));
+    }) : [el('div', { cls: 'card', textContent: '還沒有公告。' })]));
+  });
+}
+
 /* 業績：各店用原本的頁面 */
 function salesView() {
   var pages = { '中科': 'sales-15b.html', '鴻海': 'sales-hh.html' }, mine = ME.sales || [];
@@ -251,7 +326,7 @@ function salesView() {
   show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的店別，請告訴主管。' })]));
 }
 
-var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [null, '我的資料'], payslip: [null, '薪資條'], news: [null, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [null, '發公告'] };
+var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [profileView, '我的資料'], payslip: [null, '薪資條'], news: [newsView, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [announceView, '發公告'] };
 function page() { var p = new URLSearchParams(location.search).get('p'); return Object.prototype.hasOwnProperty.call(PAGES, p) ? p : 'punch'; }
 function start() {
   spin();
