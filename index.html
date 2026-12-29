@@ -2,54 +2,117 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>益循員工選單</title>
-<script src="config.js"></script>
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://api.line.me">
 <style>
-:root{--g:#1f6f4c;--gd:#134832;--soft:#e9f0ea;--ink:#1d2621;--mut:#66726b;--line:#d9dfda;--red:#b3261e;--redd:#74160f;--bg:#f5f7f4}
+:root{--g:#07a048;--gd:#04662d;--ink:#16241c;--mut:#5d6b63;--line:#dfe6e0;--red:#d62828;--redd:#7f1414;--blue:#2563eb;--blued:#1e3a8a;--vio:#7c3aed;--viod:#4c1d95;--bg:#eef3ee;--paper:#fffdf6;--co:#07a048}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:460px;margin:0 auto;padding:16px 16px 40px}
-h1{font-size:20px;margin:4px 0 14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:12px 16px calc(104px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1{font-size:24px;line-height:1.3;margin:6px 0 14px;font-weight:800}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 #d5ded6}
 .mut{color:var(--mut);font-size:14px}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;width:100%;min-height:48px;background:var(--g);color:#fff;box-shadow:3px 3px 0 var(--gd);cursor:pointer}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px;width:100%;min-height:50px;background:var(--g);color:#fff;box-shadow:3px 3px 0 var(--gd);cursor:pointer}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--gd)}
 button:disabled{opacity:.45}
-button.gray{background:#e8ebe8;color:var(--ink);box-shadow:3px 3px 0 #b4bbb5}
+button.gray{background:#e3e9e4;color:var(--ink);box-shadow:3px 3px 0 #aab5ac}
 button.red{background:var(--red);box-shadow:3px 3px 0 var(--redd)}
-button.line{background:#fff;color:var(--g);border:2px solid var(--g)}
-button.big{font-size:20px;min-height:72px}
+button.blue{background:var(--blue);box-shadow:3px 3px 0 var(--blued)}
+button.vio{background:var(--vio);box-shadow:3px 3px 0 var(--viod)}
+button.line{background:#fff;color:var(--gd);border:2px solid var(--g)}
+button.big{font-size:21px;min-height:84px;border-radius:18px}
 .row{display:flex;gap:12px}.row>*{flex:1}
 .stack>*+*{margin-top:12px}
-label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
-input,select,textarea{font:inherit;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+label{display:block;font-size:14px;color:var(--mut);margin:16px 0 6px}
+input,select,textarea,button.tw{font:inherit;font-weight:400;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:50px;text-align:left;box-shadow:none}
+button.tw{font-size:19px;font-variant-numeric:tabular-nums}button.tw.empty{color:#66726b;font-size:16px}
 textarea{height:84px;resize:none}
-input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0}
-.bad{border-color:var(--red)!important;background:#fdf1f0}
+input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--g)}
+.bad{border-color:var(--red)!important;background:#fdf1f0!important}
 .pick button{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
 .pick button.on{background:var(--g);color:#fff;border-color:var(--g)}
-.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0;padding-top:0}
+.item{border-top:1px solid var(--line);padding:14px 0}.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
 .item b{display:block}
-.tag{font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:#eceeec;float:right}
-.tag.ok{background:#dcefe3;color:#134832}.tag.no{background:#f9dedc;color:#74160f}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:#e6ebe7;float:right}
+.tag.ok{background:#d5f2df;color:#04532a}.tag.no{background:#fbdcda;color:#7f1414}
 .why{overflow-wrap:anywhere}
-.on2{outline:3px solid #1d2621;outline-offset:2px}.dim{opacity:.35}
+.on2{outline:3px solid var(--ink);outline-offset:2px}.dim{opacity:.35}
 .spin{width:30px;height:30px;margin:28px auto;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
-.box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;max-height:85vh;overflow:auto}
-.box h2{font-size:18px;margin:0 0 10px;text-align:center}.box p{margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.test{background:#fff3df;color:#7a4300;border-radius:10px;padding:6px 12px;font-size:14px;margin-bottom:12px}
+.mask{position:fixed;inset:0;background:rgba(9,24,15,.55);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+.box{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:350px;max-height:85vh;overflow:auto}
+.box h2{font-size:19px;margin:0 0 10px;text-align:center}.box p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.test{background:#fff0d2;color:#6b3d00;border-radius:10px;padding:5px 12px;font-size:13px;margin-bottom:12px}
+.ico svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 打卡頁：天色跟著時間變 */
+.sky{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:20px 20px 74px;background:linear-gradient(170deg,#0b7fc4,#4fb7dd 60%,#a9dfd2)}
+.sky.dawn{background:linear-gradient(170deg,#37589c,#d9776a 62%,#f5b168)}
+.sky.dusk{background:linear-gradient(170deg,#3a2c72,#b4476b 60%,#ec8a4c)}
+.sky.night{background:linear-gradient(170deg,#071126,#152a52 60%,#29477c)}
+.sky .orb{position:absolute;width:58px;height:58px;border-radius:50%;background:#ffe08a;box-shadow:0 0 0 14px rgba(255,224,138,.22);transform:translate(-50%,-50%)}
+.sky.night .orb{background:#f3f1e4;box-shadow:inset -12px -4px 0 #c7c9d2}
+.sky .hill{position:absolute;left:-10%;right:-10%;bottom:-46px;height:104px;border-radius:50%;background:#075f33;opacity:.9}
+.sky .hi{position:relative;font-size:17px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.sky .clock{position:relative;font-size:72px;line-height:1.05;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin-top:14px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sky .date{position:relative;font-size:15px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+/* 打卡紙卡 */
+.slip{position:relative;background:var(--paper);border-radius:20px;margin:-50px 10px 14px;padding:18px 16px 16px;box-shadow:0 8px 22px rgba(13,48,28,.14)}
+.slots{display:flex;margin-bottom:16px}
+.slot{flex:1;text-align:center}.slot+.slot{border-left:2px dashed #dcd6c2}
+.slot b{display:block;font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}.slot.none b{color:#8b8a7c}
+.day{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px dashed #d4ddd5}.day:first-of-type{border-top:0}
+.day>b{flex:none;width:104px;white-space:nowrap}.day>div{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:15px;font-weight:600;padding:3px 10px;border-radius:9px;background:#ddf4e5;color:#04532a;font-variant-numeric:tabular-nums}.chip.out{background:#fde8d3;color:#7a3c06}
+/* 識別證 */
+.badge{background:#fff;border-radius:24px;overflow:hidden;margin-bottom:14px;box-shadow:0 8px 22px rgba(13,48,28,.12)}
+.badge .top{background:var(--co);color:#fff;padding:14px 20px 46px;font-weight:700;text-align:center}
+.badge .top i{display:block;width:62px;height:11px;border-radius:9px;background:var(--bg);margin:0 auto 12px}
+.badge .in{text-align:center;padding:0 20px 20px;margin-top:-36px}
+.face{display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:15px;background:var(--co);color:#fff;font-weight:800;font-size:20px}
+.badge .face{width:76px;height:76px;border-radius:24px;font-size:34px;border:4px solid #fff}
+.badge h2{margin:6px 0 0;font-size:27px}
+.sec{font-size:17px;margin:0 0 6px;font-weight:800}
+.kv{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.kv span{flex:0 0 104px;color:var(--mut);font-size:14px}.kv b{flex:1;font-weight:600;overflow-wrap:anywhere}
+.kv button{flex:none;width:auto;min-height:44px;padding:6px 14px;font-size:14px}
+/* 公告：日曆紙 */
+.news{display:flex;gap:14px}.news>div:last-child{flex:1;min-width:0}
+.cal{flex:none;align-self:flex-start;width:54px;border-radius:13px;overflow:hidden;text-align:center;border:1.5px solid var(--line);font-weight:800;font-size:23px;line-height:1.5;background:#fff}
+.cal small{display:block;background:var(--red);color:#fff;font-size:13px;line-height:1.7}
+/* 名單、功能格 */
+.seg{display:flex;gap:6px;background:#dbe5dc;border-radius:16px;padding:5px;margin-bottom:14px}.seg button{background:none;color:var(--ink);box-shadow:none;min-height:46px;padding:6px;border-radius:12px}.seg button.on{background:#fff}
+.person{display:flex;gap:12px;align-items:center;width:100%;background:none;color:var(--ink);box-shadow:none;text-align:left;padding:12px 0;border-radius:0;border-top:1px solid var(--line);font-weight:400}.person:active{background:#eef6f0;transform:none;box-shadow:none}.person:first-of-type{border-top:0}.person>div:nth-child(2){flex:1;min-width:0}.person b{display:block}
+.who{display:flex;gap:12px;align-items:flex-start}.who>div{flex:1;min-width:0}.who>.face{flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid button{background:#fff;color:var(--ink);box-shadow:3px 3px 0 #c5d1c7;min-height:108px;border-radius:20px;text-align:left;padding:16px;font-size:18px}
+.grid .ico{display:inline-flex;padding:8px;border-radius:12px;background:#dff4e6;color:var(--gd);margin-bottom:8px}
+/* 下方切換列 */
+#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+#nav div{max-width:480px;margin:0 auto;display:flex}
+#nav button{flex:1;background:none;box-shadow:none;color:var(--mut);padding:5px 0;min-height:54px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px}
+#nav button.on{color:var(--gd);background:#e2f5e8}
+#pill{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;border-radius:99px;padding:5px 16px;z-index:6;width:auto;min-height:0;box-shadow:none;font-weight:600}
+/* 滑動選時間 */
+.wheel{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px}
+.wheel .col{height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;text-align:center;scrollbar-width:none}.wheel .col::-webkit-scrollbar{display:none}
+.wheel .col div{height:40px;line-height:40px;font-size:22px;scroll-snap-align:center;font-variant-numeric:tabular-nums}
+.wheel:after{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border:2px solid var(--g);border-radius:12px;background:rgba(7,160,72,.08);pointer-events:none}
+.wheel:before{content:":";position:absolute;left:0;right:0;top:80px;line-height:38px;text-align:center;font-size:22px;font-weight:800}
+/* 等資料時先畫出版面 */
+.sk{border-radius:20px;background:linear-gradient(100deg,#e2e9e3 40%,#f4f8f4 50%,#e2e9e3 60%);background-size:220% 100%;animation:k 1.3s linear infinite;margin-bottom:14px}
+@keyframes k{from{background-position:120% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.spin{animation-duration:3s}}
 </style>
 </head>
-<body><main><div class="test">試做版，資料都是測試，不算正式打卡</div><div id="app"><div class="spin"></div></div></main>
+<body><main><div class="test">試做版：打卡、申請、審核都是測試，不算正式紀錄</div><div id="app"><div class="sk" style="height:190px"></div><div class="sk" style="height:150px"></div></div></main><nav id="nav" hidden></nav><button id="pill" hidden></button>
+<script src="config.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 'use strict';
-var CFG = window.STAFF_CFG || {}, ME = null, app = document.getElementById('app'), layers = [];
+var CFG = window.STAFF_CFG || {}, ME = null, UID = '', VIEW = '', VN = 0, DIRTY = false, CACHE = {}, timer1 = null, app = document.getElementById('app'), layers = [];
 function el(tag, props, kids) {
   var e = document.createElement(tag); props = props || {};
   Object.keys(props).forEach(function (k) {
@@ -58,16 +121,16 @@ function el(tag, props, kids) {
   });
   [].concat(kids || []).forEach(function (c) { if (c != null) e.append(c); }); return e;
 }
-function show() { app.replaceChildren.apply(app, arguments); window.scrollTo(0, 0); }
+function show() { clearInterval(timer1); app.replaceChildren.apply(app, arguments); window.scrollTo(0, 0); nav(); }
 function spin(t) { show(el('div', { cls: 'spin' }), el('p', { cls: 'mut', style: 'text-align:center', textContent: t || '' })); }
 /* 返回鍵先關最上層的視窗或表單 */
-function push(close) { layers.push(close); history.pushState({ n: layers.length }, ''); }
-window.addEventListener('popstate', function () { var f = layers.pop(); if (f) f(); });
+function push(close) { layers.push(close); history.pushState({ n: layers.length }, ''); nav(); }
+window.addEventListener('popstate', function () { var f = layers.pop(); if (f) f(); nav(); if (f && DIRTY && !layers.length && CACHE[VIEW]) { DIRTY = false; PAGES[VIEW][0](CACHE[VIEW]); } });
 function back() { if (layers.length) history.back(); }
 function dialog(title, text, buttons, extra) {
   return new Promise(function (done) {
     var answer = null, mask = el('div', { cls: 'mask' });
-    var row = el('div', { cls: 'row' }, buttons.map(function (b) { return el('button', { cls: b.cls || '', textContent: b.t, on: function () { answer = b.v; back(); } }); }));
+    var row = el('div', { cls: 'row' }, buttons.map(function (b) { return el('button', { cls: b.cls || '', textContent: b.t, on: function () { answer = typeof b.v === 'function' ? b.v() : b.v; back(); } }); }));
     mask.append(el('div', { cls: 'box', role: 'dialog' }, [el('h2', { textContent: title }), text ? el('p', { textContent: text }) : null, extra, row]));
     document.body.append(mask); push(function () { mask.remove(); done(answer); });
   });
@@ -91,18 +154,41 @@ function reqText(r) {
 }
 function head(t, onBack) { return el('div', {}, [onBack ? el('button', { cls: 'gray', style: 'width:auto;min-height:44px;padding:8px 16px;margin-bottom:12px', textContent: '返回', on: back }) : null, el('h1', { textContent: t })]); }
 
+/* 小圖示、頭像、下方切換列 */
+var ICON = {
+  punch: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', news: '<path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>', profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  payslip: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', sales: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', review: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 13l2 2 4-5"/>',
+  menucard: '<path d="M4 6c3-2 6-1 8 1 2-2 5-3 8-1v13c-3-2-6-1-8 1-2-2-5-3-8-1z"/><path d="M12 7v13"/>', members: '<circle cx="9" cy="9" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6"/><path d="M16 6a3.5 3.5 0 0 1 0 6.500M18 14c2 1 3.500 3 4 6"/>',
+  announce: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>', more: '<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>'
+};
+function ico(n) { var s = el('span', { cls: 'ico' }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; return s; }   /* 只放上面寫死的圖 */
+var CO = { '益循生活': '#07853d', '供應鏈達人': '#b4470f', '臺灣餐飲達人': '#1d5fd1' };
+function face(name, co) { return el('div', { cls: 'face', style: '--co:' + (CO[co] || '#07853d'), textContent: Array.from(name)[0] || '' }); }
+function nav() {
+  var bar = document.getElementById('nav'), b = ME && ME.buttons; bar.hidden = !b || layers.length > 0 || !VIEW; if (bar.hidden) return;
+  var main = ['punch', 'news', 'profile'].filter(function (p) { return b.indexOf(p) >= 0; }), rest = b.some(function (p) { return main.indexOf(p) < 0; });
+  if (rest) main.push('more');
+  var on = main.indexOf(VIEW) >= 0 ? VIEW : 'more', name = { punch: '打卡', news: '公告', profile: '我的', more: '更多' };
+  bar.replaceChildren(el('div', {}, main.map(function (p) { return el('button', { cls: p === on ? 'on' : '', 'aria-label': name[p], on: function () { load(p); } }, [ico(p), el('span', { textContent: name[p] })]); })));
+}
+function moreView() {
+  show(head('全部功能'), el('div', { cls: 'grid' }, ME.buttons.map(function (p) { return el('button', { on: function () { load(p); } }, [ico(p), el('div', { textContent: PAGES[p][1] })]); })));
+}
+function pill(t, retry) { var p = document.getElementById('pill'); p.hidden = !t; p.textContent = t || ''; p.onclick = retry || null; }
+function today() { return new Date(Date.now() + 288e5).toISOString().slice(0, 10); }
+
 /* 綁定 */
 function bindView() {
   var name = el('input', { maxLength: 20, autocomplete: 'name', id: 'n' });
   var store = el('select', { id: 's' }, [el('option', { value: '', textContent: '請選擇' })].concat(ME.depts.map(function (x) { return x.co; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) {
-    return el('optgroup', { label: c }, ME.depts.filter(function (x) { return x.co === c; }).map(function (x) { return el('option', { value: x.id, textContent: x.name }); }));
+    return el('optgroup', { label: c }, ME.depts.filter(function (x) { return x.co === c; }).map(function (x) { return el('option', { value: x.id, textContent: ME.depts.filter(function (y) { return y.name === x.name; }).length > 1 ? x.name + '（' + x.co + '）' : x.name }); }));
   })));
   var go = el('button', { textContent: '送出', style: 'margin-top:20px', on: function () {
     var ok = true;
     [[name, !!name.value.trim()], [store, !!store.value]].forEach(function (x) { x[0].classList.toggle('bad', !x[1]); ok = ok && x[1]; });
     if (!ok) return tell('請填好紅色的欄位');
     go.disabled = true;
-    api('bind', { name: name.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) start(); else tell(j.error); });
+    api('bind', { name: name.value, store: store.value }).then(function (j) { go.disabled = false; if (j.ok) load(page()); else tell(j.error); });
   } });
   show(head('第一次使用，請先填資料'), el('div', { cls: 'card' }, [el('p', { cls: 'mut', style: 'margin:0', textContent: '只要填一次，送出後就能打卡。' }),
     el('label', { htmlFor: 'n', textContent: '姓名（本名）' }), name, el('label', { htmlFor: 's', textContent: '部門' }), store, go]));
@@ -133,40 +219,64 @@ function punch(kind) {
       function send(left) { return api('punch', data).then(function (j) { return j.net && left ? send(left - 1) : j; }); }   /* 同一個 reqId，重送不會變兩筆 */
       send(1).then(function (j) {
         punchView();
+        if (j.ok) { addPunch(j); punchView(); }
         if (j.ok) tell(j.kind + '　' + j.time.slice(11, 16) + (j.site ? '\n' + j.site : ''), '打卡成功'); else tell(j.code ? CODES[j.code] + '（' + j.code + '）\n真的在店裡的話，請用補卡。' : j.error, '沒有打成功');
       });
     });
   });
 }
-function punchView() {
-  var rec = el('div', { cls: 'card' }, el('div', { cls: 'spin' }));
-  var note = ME.state === '未確認' ? el('p', { cls: 'mut', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : el('span');
-  show(head(ME.name + '，' + (ME.store || '')), note, el('div', { cls: 'card stack' }, [
+function sky(clock, date, box, orb) {
+  var t = new Date(Date.now() + 288e5), m = t.getUTCHours() * 60 + t.getUTCMinutes(), s = t.toISOString(), light = m >= 330 && m < 1110;
+  clock.textContent = s.slice(11, 16); date.textContent = dayText(s.slice(0, 10));
+  box.className = 'sky ' + (m < 330 || m >= 1140 ? 'night' : m < 480 ? 'dawn' : m >= 1000 ? 'dusk' : '');
+  var k = light ? (m - 330) / 780 : ((m + 1440 - 1110) % 1440) / 660;   /* 太陽 5:30–18:30，其他時間是月亮 */
+  orb.style.left = 45 + k * 45 + '%'; orb.style.top = 70 - Math.sin(k * Math.PI) * 45 + '%';
+}
+function addPunch(j) { var c = CACHE.punch; if (c && !c.punches.some(function (p) { return p.time === j.time && p.kind === j.kind; })) c.punches.unshift({ kind: j.kind, time: j.time, site: j.site }); }
+function addRequest(d) { var c = CACHE.punch; if (c) c.requests.unshift({ type: d.type, day: d.day, kind: d.kind || (d.type === '誤餐' ? '午餐' : ''), start: d.type === '誤餐' ? '' : d.start, end: d.end, overnight: d.overnight, status: '待審' }); }
+function punchView(j) {
+  j = j || CACHE.punch; if (!j) return load('punch');
+  var clock = el('div', { cls: 'clock' }), date = el('div', { cls: 'date' }), orb = el('div', { cls: 'orb' });
+  var top = el('div', { cls: 'sky' }, [orb, el('div', { cls: 'hill' }), el('div', { cls: 'hi', textContent: ME.name + '，' + (ME.store || '') }), clock, date]);
+  var now = j.punches.filter(function (p) { return p.time.slice(0, 10) === today(); }).reverse(), i0 = now.map(function (p) { return p.kind; }).indexOf('上班');
+  if (i0 > 0) now = now.slice(i0);   /* 上班前的下班是昨天的班 */
+  function slot(kind, pick) { var a = now.filter(function (p) { return p.kind === kind; }), p = pick ? a[0] : a[a.length - 1]; return el('div', { cls: 'slot' + (p ? '' : ' none') }, [el('span', { cls: 'mut', textContent: '今天' + kind }), el('b', { textContent: p ? p.time.slice(11, 16) : '--:--' })]); }
+  var slip = el('div', { cls: 'slip' }, [el('div', { cls: 'slots' }, [slot('上班', 1), slot('下班', 0)]), el('div', { cls: 'row' }, [
     el('button', { cls: 'big', textContent: '上班打卡', on: function () { punch('上班'); } }),
-    el('button', { cls: 'big line', textContent: '下班打卡', on: function () { punch('下班'); } }),
-    el('div', { cls: 'row' }, [['補卡', 1], ['加班', 1], ['誤餐', ME.meal]].filter(function (x) { return x[1]; }).map(function (x) { return el('button', { cls: 'gray', textContent: x[0], on: function () { applyView(x[0]); } }); }))
-  ]), rec);
-  api('mine').then(function (j) {
-    if (!j.ok) return rec.replaceChildren(el('p', { textContent: j.error }));
-    var a = j.punches.slice(0, 10).map(function (p) { return el('div', { cls: 'item' }, el('b', { textContent: dayText(p.time.slice(0, 10)) + ' ' + p.kind + ' ' + p.time.slice(11, 16) })); });
-    var b = j.requests.slice(0, 20).map(function (r) {
-      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (r.status === '通過' ? ' ok' : r.status === '退回' ? ' no' : ''), textContent: r.status }), el('b', { textContent: dayText(r.day) + ' ' + r.type }), el('div', { textContent: reqText(r) }),
-        r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null]);
-    });
-    rec.replaceChildren(el('p', { cls: 'mut', style: 'margin:0 0 10px', textContent: '我的打卡（只有自己看得到）' }), a.length ? el('div', {}, a) : el('p', { textContent: '還沒有紀錄' }),
-      el('p', { cls: 'mut', style: 'margin:18px 0 10px', textContent: '我的申請' }), b.length ? el('div', {}, b) : el('p', { textContent: '還沒有申請' }));
+    el('button', { cls: 'big line', textContent: '下班打卡', on: function () { punch('下班'); } })])]);
+  var forms = el('div', { cls: 'row', style: 'margin-bottom:18px' }, [['補卡', 1, 'blue'], ['誤餐', ME.meal, 'vio'], ['加班', 1, 'red']].filter(function (x) { return x[1]; }).map(function (x) { return el('button', { cls: x[2], textContent: x[0], on: function () { applyView(x[0]); } }); }));
+  var days = [], by = {};
+  j.punches.forEach(function (p) { var d = p.time.slice(0, 10); if (!by[d]) { by[d] = []; days.push(d); } by[d].unshift(p); });
+  var a = days.slice(0, 7).map(function (d) { return el('div', { cls: 'day' }, [el('b', { textContent: dayText(d) }), el('div', {}, by[d].map(function (p) { return el('span', { cls: 'chip' + (p.kind === '下班' ? ' out' : ''), textContent: p.kind + ' ' + p.time.slice(11, 16) }); }))]); });
+  var b = j.requests.slice(0, 20).map(function (r) {
+    return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (r.status === '通過' ? ' ok' : r.status === '退回' ? ' no' : ''), textContent: r.status }), el('b', { textContent: dayText(r.day) + ' ' + r.type }), el('div', { textContent: reqText(r) }),
+      r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null]);
   });
+  show(top, slip, forms, ME.state === '未確認' ? el('div', { cls: 'card', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : '',
+    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '我的打卡' }), a.length ? el('div', {}, a) : el('p', { cls: 'mut', textContent: '還沒有紀錄' })]),
+    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', style: 'margin-bottom:12px', textContent: '我的申請' }), b.length ? el('div', {}, b) : el('p', { cls: 'mut', textContent: '還沒有申請' })]));
+  sky(clock, date, top, orb); timer1 = setInterval(function () { sky(clock, date, top, orb); }, 5000);
 }
 
 /* 補卡、加班、誤餐 */
-function timeSel(id) {
-  var o = [el('option', { value: '', textContent: '請選擇' })];
-  for (var h = 0; h < 24; h++) ['00', '30'].forEach(function (m) { var t = (h < 10 ? '0' : '') + h + ':' + m; o.push(el('option', { value: t, textContent: t })); });
-  return el('select', { id: id }, o);
+/* 滑動選時間，分只有 00 和 30（跟舊版一樣） */
+function timeBtn(id) {
+  var b = el('button', { cls: 'tw empty', id: id, type: 'button', textContent: '請選擇時間', on: function () {
+    var cur = (b.value || (id === 't2' ? '18:00' : '09:00')).split(':'), hs = [];
+    for (var h = 0; h < 24; h++) hs.push((h < 10 ? '0' : '') + h);
+    function col(a) { return el('div', { cls: 'col' }, ['', ''].concat(a, ['', '']).map(function (t) { return el('div', { textContent: t }); })); }
+    function val(c, a) { return a[Math.max(0, Math.min(a.length - 1, Math.round(c.scrollTop / 40)))]; }
+    var ms = ['00', '30'], hc = col(hs), mc = col(ms);
+    dialog('選擇時間', '', [{ t: '取消', v: null, cls: 'gray' }, { t: '確定', v: function () { return val(hc, hs) + ':' + val(mc, ms); } }], el('div', { cls: 'wheel' }, [hc, mc])).then(function (v) {
+      if (v) { b.value = v; b.textContent = v; b.classList.remove('empty', 'bad'); }
+    });
+    hc.scrollTop = hs.indexOf(cur[0]) * 40; mc.scrollTop = ms.indexOf(cur[1]) * 40;
+  } });
+  return b;
 }
 function reasonBox(hint) { return el('textarea', { maxLength: 50, placeholder: hint }); }
 function applyView(type) {
-  var kind = '', day = el('input', { type: 'date', value: ME.today }), t1 = timeSel('t1'), t2 = timeSel('t2'), next = el('input', { type: 'checkbox' });
+  var kind = '', day = el('input', { type: 'date', value: today() }), t1 = timeBtn('t1'), t2 = timeBtn('t2'), next = el('input', { type: 'checkbox' });
   var why = reasonBox(type === '補卡' ? '例：忘記打卡、定位失敗、未帶手機' : '例：輪值晚班、人力支援'), kids = [], id = newId();
   if (type === '補卡') {
     var pick = el('div', { cls: 'row pick' }, ['上班', '下班'].map(function (k) { return el('button', { textContent: k, on: function (e) { kind = k; pick.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.currentTarget); b.classList.remove('bad'); }); } }); }));
@@ -186,18 +296,16 @@ function applyView(type) {
     var d = { type: type, day: day.value, kind: kind, start: t1.value, end: t2.value, overnight: next.checked, reason: why.value, reqId: id };
     ask('確認' + type, dayText(d.day) + '\n' + reqText({ type: type, kind: kind || '午餐', start: d.start, end: d.end, overnight: d.overnight }) + (d.reason ? '\n原因：' + d.reason : ''), '送出').then(function (y) {
       if (!y) return; go.disabled = true;
-      api('apply', d).then(function (j) { go.disabled = false; if (!j.ok) return tell(j.error); tell('已送出，等主管審核。', '申請成功').then(function () { back(); }); });
+      api('apply', d).then(function (j) { go.disabled = false; if (!j.ok) return tell(j.error); addRequest(d); tell('已送出，等主管審核。', '申請成功').then(function () { back(); }); });
     });
   } });
   show(head(type + '申請', true), el('div', { cls: 'card' }, kids.concat(go)));
-  push(punchView);
+  push(function () { punchView(); });
 }
 
 /* 審核 */
-function reviewView() {
-  spin();
-  api('pending').then(function (j) {
-    if (!j.ok) return show(head('審核'), el('div', { cls: 'card', textContent: j.error }));
+function reviewView(j) {
+    if (!j) return load('review');
     if (!j.items.length) return show(head('審核'), el('div', { cls: 'card', textContent: '目前沒有待審的申請。' }));
     var picks = {}, draw = [], count = el('p', { style: 'text-align:center' }), send = el('button', { textContent: '送出', on: submit });
     function refresh() {
@@ -210,7 +318,7 @@ function reviewView() {
       var no = el('button', { cls: 'red', textContent: '退回', on: function () { p.result = p.result === '退回' ? '' : '退回'; refresh(); } });
       var ok = el('button', { textContent: '通過', on: function () { p.result = p.result === '通過' ? '' : '通過'; refresh(); } });
       draw.push(function () { no.className = 'red' + (p.result === '退回' ? ' on2' : p.result ? ' dim' : ''); ok.className = p.result === '通過' ? 'on2' : p.result ? 'dim' : ''; why.hidden = p.result !== '退回'; });
-      return el('div', { cls: 'card' }, [r.member ? el('span', { cls: 'tag no', textContent: r.member }) : null, el('b', { textContent: r.name + '（' + r.store + '）' }), el('div', { textContent: dayText(r.day) + ' ' + r.type + ' ' + reqText(r) }), r.reason ? el('div', { cls: 'mut why', textContent: '原因：' + r.reason }) : null, el('div', { cls: 'row', style: 'margin-top:12px' }, [no, ok]), why]);
+      return el('div', { cls: 'card' }, [el('div', { cls: 'who' }, [face(r.name), el('div', {}, [r.member ? el('span', { cls: 'tag no', textContent: r.member }) : null, el('b', { textContent: r.name + '（' + r.store + '）' }), el('div', { textContent: dayText(r.day) + ' ' + r.type + ' ' + reqText(r) }), r.reason ? el('div', { cls: 'mut why', textContent: '原因：' + r.reason }) : null])]), el('div', { cls: 'row', style: 'margin-top:12px' }, [no, ok]), why]);
     });
     function submit() {
       var ds = Object.keys(picks).filter(function (k) { return picks[k].result; }).map(function (k) { return { id: k, result: picks[k].result, reason: picks[k].reason }; });
@@ -224,13 +332,12 @@ function reviewView() {
         });
       });
     }
-    show.apply(null, [head('審核'), el('button', { cls: 'line', style: 'margin-bottom:14px', textContent: '全部選通過', on: function () { j.items.forEach(function (r) { picks[r.id].result = '通過'; }); refresh(); } })].concat(list, [count, send]));
+    show.apply(null, [head('審核'), el('button', { cls: 'line', style: 'margin-bottom:16px', textContent: '全部選通過', on: function () { j.items.forEach(function (r) { picks[r.id].result = '通過'; }); refresh(); } })].concat(list, [count, send]));
     refresh();
-  });
 }
 
 /* 名單（管理者） */
-var ROLES = { '一般員工': '打卡、申請、我的資料、公告欄、薪資條', '店主管': '再加審核和業績，只限選的部門', '管理者': '全部功能，可以改別人的身分' };
+var ROLES = { '一般員工': '打卡、申請、我的資料、公告欄、薪資條', '店主管': '再加審核和業績，只限選的部門', '管理者': '全部功能，可以改別人的身分，也看得到所有員工的薪資、證號和帳號' };
 function roleText(x) { return x.role + (x.role === '店主管' ? '（' + siteText(x.sites) + '）' : ''); }
 function roleView(x, stores) {
   var role = x.role, picks = x.role === '店主管' ? x.sites.filter(function (s) { return stores.indexOf(s) >= 0; }) : [], names = Object.keys(ROLES), can = el('p', { cls: 'mut' });
@@ -246,67 +353,120 @@ function roleView(x, stores) {
   }
   var go = el('button', { style: 'margin-top:20px', textContent: '儲存', on: function () {
     if (role === '店主管' && !picks.length) { paint(true); return tell('請選要管的部門'); }
-    ask('改身分：' + x.name, roleText(x) + ' → ' + roleText({ role: role, sites: picks }), '確定').then(function (y) {
+    ask('改身分：' + x.name, roleText(x) + ' → ' + roleText({ role: role, sites: picks }) + (role === '管理者' ? '\n\n改好後，他看得到所有員工的薪資、證號和帳號。' : ''), '確定').then(function (y) {
       if (!y) return;
       go.disabled = true;
-      api('setRole', { key: x.key, role: role, stores: role === '店主管' ? picks : [] }).then(function (k) { go.disabled = false; if (!k.ok) return tell(k.error, '沒有改成功'); tell('已改好。').then(back); });
+      api('setRole', { key: x.key, role: role, stores: role === '店主管' ? picks : [] }).then(function (k) { go.disabled = false; if (!k.ok) return tell(k.error, '沒有改成功'); delete CACHE.members; tell('已改好。').then(back); });
     });
   } });
   show(head('改身分：' + x.name, true), el('div', { cls: 'card' }, [rbox, can, part, go]));
-  paint(); push(membersView);
+  paint(); push(function () { membersView(CACHE.members); });
 }
-function membersView() {
-  spin();
-  api('members').then(function (j) {
-    if (!j.ok) return show(head('全部名單'), el('div', { cls: 'card', textContent: j.error }));
+/* 把帳號對到員工主檔，本人才看得到完整資料 */
+function linkView(x) {
+  var list = el('div', {}, el('div', { cls: 'spin' })), q = el('input', { placeholder: '找姓名或工號', oninput: draw }), all = [];
+  function draw() {
+    var k = q.value.trim(), a = all.filter(function (e) { return !k || (e.name + e.id).indexOf(k) >= 0; });
+    a.sort(function (m, n) { return (n.name === x.name) - (m.name === x.name); });
+    list.replaceChildren.apply(list, a.length ? a.map(function (e) {
+      return el('div', { cls: 'item' }, [el('div', { cls: 'who' }, [face(e.name, e.co), el('div', {}, [el('b', { textContent: e.name }), el('div', { cls: 'mut', textContent: e.id + '　' + e.co + ' ' + e.dept })]),
+        el('button', { cls: e.name === x.name ? '' : 'gray', style: 'width:auto;padding:8px 16px', textContent: '選這個', on: function () { pick(e); } })])]);
+    }) : [el('p', { cls: 'mut', textContent: '找不到' })]);
+  }
+  function pick(e) {
+    var same = e.name === x.name;
+    ask('對員工主檔', '帳號：' + x.name + '（LINE：' + x.line + '）\n主檔：' + e.name + ' ' + e.id + (same ? '' : '\n\n兩邊名字不一樣，請確認是同一個人。') + '\n\n對好後，這個帳號看得到這份資料的薪資、證號和帳號。', '確定', same ? '' : 'red').then(function (y) {
+      if (!y) return; list.replaceChildren(el('div', { cls: 'spin' }));
+      api('linkEmp', { key: x.key, empId: e.id }).then(function (k) { if (!k.ok) { draw(); return tell(k.error); } delete CACHE.members; delete CACHE.profile; back(); });
+    });
+  }
+  show(head('對員工主檔：' + x.name, true), el('div', { cls: 'card' }, [q, el('div', { style: 'height:16px' }), list])); push(function () { membersView(CACHE.members); });
+  api('empList').then(function (j) { if (!j.ok) return list.replaceChildren(el('p', { textContent: j.error })); all = j.items; draw(); });
+}
+/* 全部名單有兩頁：員工資料（員工主檔，只讀）、LINE 帳號（誰加了官方帳號） */
+var MTAB = 'people';
+function segs(j) {
+  if (!j.master) return '';
+  var wait = j.items.filter(function (x) { return x.status === '未確認'; }).length;
+  return el('div', { cls: 'seg' }, [['people', '員工資料' + (j.people ? ' ' + j.people.length : '')], ['line', 'LINE 帳號 ' + j.items.length + (wait ? '（' + wait + ' 位未確認）' : '')]].map(function (t) {
+    return el('button', { cls: MTAB === t[0] ? 'on' : '', id: 'seg-' + t[0], textContent: t[1], on: function () { MTAB = t[0]; membersView(CACHE.members); } });
+  }));
+}
+function peopleView(j) {
+  if (!j.people) return show(head('全部名單'), segs(j), el('div', { cls: 'card', textContent: j.note }));
+  var box = el('div'), q = el('input', { id: 'pq', placeholder: '找姓名、工號或部門', oninput: draw, style: 'margin-bottom:14px' });
+  function draw() {
+    var k = q.value.trim(), a = j.people.filter(function (p) { return !k || (p.name + p.id + p.co + p.dept + p.title).indexOf(k) >= 0; }), cos = a.map(function (p) { return p.co; }).filter(function (c, i, l) { return l.indexOf(c) === i; });
+    box.replaceChildren.apply(box, cos.length ? cos.map(function (c) {
+      var l = a.filter(function (p) { return p.co === c; });
+      return el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: (c || '沒有填公司') + '　' + l.length + ' 位' })].concat(l.map(function (p) {
+        return el('button', { cls: 'person', on: function () { personView(p); } }, [face(p.name, p.co), el('div', {}, [el('b', { textContent: p.name }), el('div', { cls: 'mut', textContent: [p.dept, p.title, p.type].filter(Boolean).join('　') }), el('div', { cls: 'mut', textContent: (p.id || '還沒有工號') + (p.linked ? '　已對到 LINE' : '') })]), p.status === '在職' ? null : el('span', { cls: 'tag no', textContent: p.status })]);
+      })));
+    }) : [el('div', { cls: 'card', textContent: '找不到' })]);
+  }
+  show(head('全部名單'), segs(j), q, box); draw();
+}
+function personView(p) {
+  var y = window.scrollY, box = el('div', {}, [el('div', { cls: 'sk', style: 'height:180px' }), el('div', { cls: 'sk', style: 'height:140px' })]);
+  show(head(p.name, true), box); push(function () { membersView(CACHE.members); window.scrollTo(0, y); });
+  api('empView', { key: p.key }).then(function (j) { box.replaceChildren.apply(box, j.ok ? sheet(j, function (f) { return api('empShow', { key: p.key, field: f }); }) : [el('div', { cls: 'card', textContent: j.error })]); });
+}
+function membersView(j) {
+    if (!j) return load('members');
+    CACHE.members = j;
+    if (j.master && MTAB === 'people') return peopleView(j);
     var rank = { '未確認': 0, '在職': 1, '停用': 2, '退回': 3, '離職': 4 };
     j.items.sort(function (a, b) { return rank[a.status] - rank[b.status]; });
     var hint = { '確認': function (x) { return x.co + ' ' + x.store + '，LINE：' + x.line + '\n確認後看得到公告欄。'; }, '不是員工': function () { return '這個帳號會停用，紀錄會保留。'; }, '恢復': function () { return '恢復成未確認，可以打卡。'; }, '離職': function () { return '停用後就不能再打卡，紀錄會保留。'; } };
     function act(x, r, cls) { return el('button', { cls: cls, textContent: r, on: function () {
       ask(r + '：' + x.name, hint[r](x), r, cls).then(function (y) { if (!y) return; spin(); api('decideMember', { key: x.key, result: r }).then(function (k) { membersView(); if (!k.ok) tell(k.error); }); });
     } }); }
-    show(head('全部名單'), el('div', { cls: 'card' }, j.items.map(function (x) {
-      return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : x.status === '未確認' ? ' no' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }),
+    show(head('全部名單'), segs(j), el('div', { cls: 'card' }, j.items.map(function (x) {
+      return el('div', { cls: 'item' }, [el('div', { cls: 'who' }, [face(x.name, x.co), el('div', {}, [el('span', { cls: 'tag' + (x.status === '在職' ? ' ok' : x.status === '未確認' ? ' no' : ''), textContent: x.status }), el('b', { textContent: x.name + '（' + x.store + '）' }),
         el('div', { cls: 'mut', textContent: '隸屬：' + x.co + '　LINE：' + x.line }), x.status === '在職' ? el('div', { cls: 'mut', textContent: '身分：' + roleText(x) + (x.self ? '（你自己，不能改）' : '') }) : null,
+        j.master && x.status === '在職' ? el('div', { cls: 'mut', textContent: '員工主檔：' + (x.empId || '還沒對') }) : null])]),
+        j.master && x.status === '在職' && !x.empId ? el('button', { cls: 'blue', style: 'margin-top:12px', textContent: '對員工主檔', on: function () { linkView(x); } }) : null,
         x.self ? null : x.status === '未確認' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '不是員工', 'red'), act(x, '確認', '')])
           : x.status === '在職' ? el('div', { cls: 'row', style: 'margin-top:10px' }, [act(x, '離職', 'gray'), el('button', { cls: 'line', textContent: '改身分', on: function () { roleView(x, j.stores); } })])
           : x.status === '停用' ? el('div', { style: 'margin-top:10px' }, act(x, '恢復', 'gray')) : null]);
     })));
-  });
 }
 
-/* 我的資料：只看得到自己綁定的 */
-function profileView() {
-  spin('讀取中');
-  api('profile').then(function (j) {
-    if (!j.ok) return show(head('我的資料'), el('div', { cls: 'card', textContent: j.error }));
-    var rows = [['姓名', j.name], ['隸屬', j.co], ['部門', j.store], ['狀態', j.status], ['打卡地點', j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定打卡地點，請告訴主管']];
-    show(head('我的資料'), el('div', { cls: 'card' }, rows.map(function (r) { return el('div', { cls: 'item' }, [el('div', { cls: 'mut', textContent: r[0] }), el('b', { textContent: r[1] })]); })
-      .concat(el('p', { cls: 'mut', style: 'margin:12px 0 0', textContent: '資料不對請告訴主管。' }))));
-  });
+/* 我的資料：只看得到自己的。證號和帳號先遮住，按了才去拿，不會存在手機裡 */
+/* 識別證＋各區資料，本人和管理者共用；ask1 是去後端拿一個遮住的欄位 */
+function sheet(j, ask1, more) {
+  function kv(k, v, extra) { return el('div', { cls: 'kv' }, [el('span', { textContent: k }), el('b', { textContent: v || '沒有資料', style: v ? '' : 'color:#66726b;font-weight:400' }), extra]); }
+  var no = ''; (j.sections || []).forEach(function (s) { s.items.forEach(function (i) { if (i.k === '員工編號') no = i.v; }); });
+  var card = el('div', { cls: 'badge', style: '--co:' + (CO[j.co] || '#07853d') }, [el('div', { cls: 'top' }, [el('i'), j.co]), el('div', { cls: 'in' }, [face(j.name, j.co), el('h2', { textContent: j.name }), el('div', { textContent: j.store + (no ? '　' + no : '') }), el('div', { cls: 'mut', textContent: j.status })])]);
+  function secret(i) {
+    var row = kv(i.k, i.v, el('button', { cls: 'gray', textContent: '顯示', on: function (e) {
+      var b = e.currentTarget, t = row.querySelector('b'); if (b.textContent === '遮住') { t.textContent = i.v; b.textContent = '顯示'; return; }
+      b.disabled = true; ask1(i.k).then(function (r) { b.disabled = false; if (!r.ok) return tell(r.error); t.textContent = r.value; b.textContent = '遮住'; });
+    } })); return row;
+  }
+  return [card].concat(more ? [el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '打卡' }), kv('打卡地點', more)])] : [])
+    .concat(j.note ? [el('div', { cls: 'card', textContent: j.note })] : [])
+    .concat((j.sections || []).map(function (s) { return el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: s.title })].concat(s.items.map(function (i) { return i.secret ? secret(i) : kv(i.k, i.v); }))); }));
+}
+function profileView(j) {
+  if (!j) return load('profile');
+  show.apply(null, [head('我的資料')].concat(sheet(j, function (f) { return api('profileShow', { field: f }); }, j.anyPlace ? '不限地點' : j.punchSites.join('、') || '還沒有設定，請告訴主管'), el('p', { cls: 'mut', style: 'text-align:center', textContent: '資料不對請告訴主管。' })));
 }
 
 /* 公告 */
 function siteText(s) { return s.indexOf('*') >= 0 ? '全部' : s.join('、'); }
 function newsCard(n, extra) {
-  var kids = [el('b', { style: 'font-size:18px', textContent: n.title }),
-    el('div', { cls: 'mut', textContent: dayText(n.time.slice(0, 10)) + ' ' + n.time.slice(11, 16) + '　' + n.by + '　' + siteText(n.sites) }),
-    el('div', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px', textContent: n.body })];
-  if (n.status === '下架') kids.unshift(el('div', {}, [el('span', { cls: 'tag no', textContent: '已下架' })]));
-  if (extra) kids.push(extra);
-  return el('div', { cls: 'card' }, kids);
+  var d = n.time.slice(0, 10).split('-');
+  return el('div', { cls: 'card news' }, [el('div', { cls: 'cal' }, [el('small', { textContent: +d[1] + ' 月' }), String(+d[2])]), el('div', {}, [n.status === '下架' ? el('span', { cls: 'tag no', textContent: '已下架' }) : null,
+    el('b', { cls: 'why', style: 'font-size:19px;line-height:1.4;display:block', textContent: n.title }), el('div', { cls: 'mut', textContent: n.time.slice(11, 16) + '　' + n.by + '　' + siteText(n.sites) }),
+    el('div', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px', textContent: n.body }), extra])]);
 }
-function newsView() {
-  spin('讀取中');
-  api('news').then(function (j) {
-    if (!j.ok) return show(head('公告欄'), el('div', { cls: 'card', textContent: j.error }));
-    show.apply(null, [head('公告欄')].concat(j.items.length ? j.items.map(function (n) { return newsCard(n); }) : [el('div', { cls: 'card', textContent: '目前沒有公告。' })]));
-  });
+function newsView(j) {
+  if (!j) return load('news');
+  show.apply(null, [head('公告欄')].concat(j.items.length ? j.items.map(function (n) { return newsCard(n); }) : [el('div', { cls: 'card', textContent: '目前沒有公告。' })]));
 }
-function announceView() {
-  spin('讀取中');
-  api('newsAdmin').then(function (j) {
-    if (!j.ok) return show(head('發公告'), el('div', { cls: 'card', textContent: j.error }));
+function announceView(j) {
+    if (!j) return load('announce');
     var id = newId(), picks = [], opts = (j.all ? ['*'] : []).concat(j.stores);
     var title = el('input', { id: 'nt', maxLength: 40 }), body = el('textarea', { id: 'nb', maxLength: 1000, style: 'height:180px' });
     function paint(bad) { box.querySelectorAll('button').forEach(function (b, k) { b.classList.toggle('on', picks.indexOf(opts[k]) >= 0); b.classList.toggle('bad', !!bad); }); }
@@ -329,7 +489,7 @@ function announceView() {
         api('newsPost', { sites: picks, title: title.value, body: body.value, reqId: id }).then(function (k) {
           go.disabled = false;
           if (!k.ok) return tell(k.error, '沒有發布成功');
-          announceView(); tell('員工現在看得到了。', '已發布');
+          delete CACHE.news; announceView(); tell('員工現在看得到了。', '已發布');
         });
       });
     } });
@@ -338,7 +498,7 @@ function announceView() {
         ask('下架公告', n.title + '\n下架後員工看不到，紀錄會保留。', '下架', 'red').then(function (y) {
           if (!y) return;
           spin('正在下架');
-          api('newsOff', { id: n.id }).then(function (k) { announceView(); if (!k.ok) tell(k.error); });
+          api('newsOff', { id: n.id }).then(function (k) { delete CACHE.news; announceView(); if (!k.ok) tell(k.error); });
         });
       } });
     }
@@ -347,7 +507,6 @@ function announceView() {
     show.apply(null, [head('發公告'), form, el('p', { cls: 'mut', textContent: '發過的公告' })].concat(j.items.length ? j.items.map(function (n) {
       return newsCard(n, n.status === '上架' ? off(n) : el('div', { cls: 'mut', style: 'margin-top:10px', textContent: '下架：' + n.offBy + '　' + n.offAt.slice(0, 16) }));
     }) : [el('div', { cls: 'card', textContent: '還沒有公告。' })]));
-  });
 }
 
 /* 業績：各店用原本的頁面 */
@@ -357,23 +516,52 @@ function salesView() {
   show(head('業績回報'), el('div', { cls: 'card stack' }, mine.length ? mine.map(function (s) { return el('button', { cls: 'big', textContent: s, on: function () { location.href = pages[s]; } }); }) : [el('p', { textContent: '還沒有設定你的部門，請告訴主管。' })]));
 }
 
-var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [profileView, '我的資料'], payslip: [null, '薪資條'], news: [newsView, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [announceView, '發公告'] };
+var PAGES = { punch: [punchView, '打卡'], review: [reviewView, '審核'], members: [membersView, '全部名單'], profile: [profileView, '我的資料'], payslip: [null, '薪資條'], news: [newsView, '公告欄'], sales: [salesView, '業績回報'], menucard: [null, '菜卡'], announce: [announceView, '發公告'], more: [moreView, '全部功能'] };
 function page() { var p = new URLSearchParams(location.search).get('p'); return Object.prototype.hasOwnProperty.call(PAGES, p) ? p : 'punch'; }
-function start() {
-  spin();
-  return api('me').then(function (j) {
-    ME = j;
-    if (!j.ok) return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { location.reload(); } })]));
-    if (j.state === 'new') return bindView();
-    if (j.state !== '在職' && j.state !== '未確認') return stateView();
-    var p = page(); document.title = PAGES[p][1];
-    if (j.state === '未確認' && (p === 'news' || p === 'payslip')) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '確認身分後會開放。' }));
-    if (j.buttons.indexOf(p) < 0) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '你沒有這個功能的權限。' }));
-    if (!PAGES[p][0]) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: '這個功能還在做，之後會開放。' }));
-    PAGES[p][0]();
+/* 讀資料：身分和頁面資料一次拿。打卡、公告、我的資料先畫上次的，再換成新的；審核和名單有按鈕，一律等新資料 */
+var FIRST = { punch: 1, news: 1, profile: 1 }, KEEP = { punch: 1, news: 1 }, KEY = 'staff-menu-1';   /* KEEP 才存在手機裡，我的資料不存 */
+function save() {
+  if (!UID) return; var o = { uid: UID, at: Date.now(), me: ME, data: {} };
+  Object.keys(KEEP).forEach(function (p) { if (CACHE[p]) o.data[p] = CACHE[p]; });
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+}
+function restore() {
+  try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && UID && o.uid === UID && Date.now() - o.at < 6048e5 && o.me.buttons) { ME = o.me; CACHE = o.data; return; } } catch (e) {}
+  try { localStorage.removeItem(KEY); } catch (e) {}
+}
+function skeleton(p) { show(head(PAGES[p][1]), el('div', { cls: 'sk', style: 'height:180px' }), el('div', { cls: 'sk', style: 'height:140px' })); }
+function gate(p) {   /* 不能看這一頁就說明原因 */
+  if (p === 'more') return '';
+  if (ME.state === '未確認' && (p === 'news' || p === 'payslip')) return '確認身分後會開放。';
+  if (ME.buttons.indexOf(p) < 0) return '你沒有這個功能的權限。';
+  return PAGES[p][0] ? '' : '這個功能還在做，之後會開放。';
+}
+function load(p) {
+  var n = ++VN, known = ME && ME.buttons, drawn = false; VIEW = p; DIRTY = false; document.title = PAGES[p][1];
+  if (p !== page()) history.replaceState(history.state, '', '?p=' + p);
+  if (known && (p === 'more' || p === 'sales' || gate(p))) { pill(''); return gate(p) ? show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: gate(p) })) : PAGES[p][0](); }
+  if (known && FIRST[p] && CACHE[p]) { drawn = true; PAGES[p][0](CACHE[p]); pill('更新中'); } else { pill(''); skeleton(p); }
+  var before = JSON.stringify([CACHE[p], ME]);
+  return api('open', { page: p }).then(function (j) {
+    if (n !== VN) return;
+    if (!j.ok) {
+      if (drawn) return pill('沒有更新成功，按這裡重試', function () { load(p); });
+      VIEW = ''; return show(head('打不開'), el('div', { cls: 'card stack' }, [el('p', { textContent: j.error }), el('button', { textContent: '重新整理', on: function () { load(p); } })]));
+    }
+    pill(''); var d = j.data; delete j.data; ME = j;
+    if (j.state !== '在職' && j.state !== '未確認') { VIEW = ''; CACHE = {}; try { localStorage.removeItem(KEY); } catch (e) {} return j.state === 'new' ? bindView() : stateView(); }
+    if (d && !d.ok) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: d.error }));
+    if (d) CACHE[p] = d;
+    save();
+    if (gate(p)) return show(head(PAGES[p][1]), el('div', { cls: 'card', textContent: gate(p) }));
+    if (drawn && JSON.stringify([CACHE[p], ME]) === before) return;
+    if (drawn && layers.length) { DIRTY = true; return; }   /* 正在填表或看視窗，關掉後再換 */
+    PAGES[p][0](d);
   });
 }
 if (!window.liff) show(head('打不開'), el('div', { cls: 'card', textContent: '網路異常，請關掉後從 LINE 重新打開。' }));
-else liff.init({ liffId: CFG.liffId }).then(function () { if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href }); return start(); })
-  .catch(function () { show(head('打不開'), el('div', { cls: 'card', textContent: '身分確認失敗，請關掉後從 LINE 重新打開。' })); });
+else liff.init({ liffId: CFG.liffId }).then(function () {
+  if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
+  var c = liff.getContext && liff.getContext(); UID = c && c.userId || ''; restore(); return load(page());
+}).catch(function () { show(head('打不開'), el('div', { cls: 'card', textContent: '身分確認失敗，請關掉後從 LINE 重新打開。' })); });
 </script></body></html>
