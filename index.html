@@ -90,6 +90,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;m
 /* 審核：一人一張，點一筆看申請卡 */
 .rv{background:#fff;border-radius:20px;padding:16px 16px 4px;margin-bottom:14px;box-shadow:0 1px 0 #d5ded6}.rv .hd{display:flex;align-items:center;gap:12px;padding-bottom:12px}.rv .hd>div{flex:1;min-width:0}.rv .hd b{display:block;font-size:18px;line-height:1.3}.rv .hd button{width:auto;min-height:44px;padding:8px 14px;font-size:15px}
 .ri{border-top:1px solid var(--line);padding:13px 0}.ri .go{display:flex;align-items:center;gap:12px;width:100%;min-height:0;padding:0;background:none;color:var(--ink);box-shadow:none;text-align:left;font-weight:400}.ri .go:active{opacity:.6;transform:none;box-shadow:none}.ri .go>div{flex:1;min-width:0}.ri .go b{display:block}.ri .go:after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
+.miss{color:#b3261e;font-size:15px;font-weight:600;margin:4px 0 0;overflow-wrap:anywhere}
 .ri .rs{color:#b3261e;font-size:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ri .bt{display:flex;justify-content:flex-end;gap:12px;margin-top:10px}.ri .bt button{flex:0 0 92px;min-height:44px;padding:8px;font-size:16px}.ri textarea{margin-top:12px}
 .ty{display:inline-block;font-size:13px;font-weight:700;border-radius:7px;padding:1px 8px;margin-right:8px;background:var(--t);color:var(--c);vertical-align:2px}
@@ -368,7 +369,7 @@ function placeCard(j) {
   }) : [el('p', { style: 'margin:0', textContent: '還沒有設定打卡地點，請告訴主管。' })]));
 }
 function addPunch(j) { var c = CACHE.punch; if (c && !c.punches.some(function (p) { return p.time === j.time && p.kind === j.kind; })) c.punches.unshift({ kind: j.kind, time: j.time, site: j.site, lat: j.lat, lng: j.lng, acc: j.acc }); }
-function addRequest(d) { var c = CACHE.punch; if (c) c.requests.unshift({ type: d.type, day: d.day, kind: d.kind || (d.type === '誤餐' ? '午餐' : ''), start: d.type === '誤餐' ? '' : d.start, end: d.end, overnight: d.overnight, status: '待審' }); }
+function addRequest(d) { var c = CACHE.punch; if (c) c.requests.unshift({ type: d.type, day: d.day, kind: d.kind || (d.type === '誤餐' ? '午餐' : ''), start: d.type === '誤餐' ? '' : d.start, end: d.end, overnight: d.overnight, status: '待審', miss: '還沒審，不算工時' }); }
 function punchView(j) {
   j = j || CACHE.punch; if (!j) return load('punch');
   var clock = el('div', { cls: 'clock' }), date = el('div', { cls: 'date' }), orb = el('div', { cls: 'orb' });
@@ -385,11 +386,11 @@ function punchView(j) {
   var a = days.slice(0, 7).map(function (d) { return el('div', { cls: 'day' }, [el('b', { textContent: dayText(d) }), el('div', {}, by[d].map(function (p) { return el('div', { cls: 'pt' }, [el('span', { cls: 'chip' + (p.kind === '下班' ? ' out' : ''), textContent: p.kind + ' ' + p.time.slice(11, 16) }), el('small', { textContent: [p.site, spot(p)].filter(Boolean).join('　') })]); }))]); });
   var b = j.requests.slice(0, 20).map(function (r) {
     return el('div', { cls: 'item' }, [el('span', { cls: 'tag' + (r.status === '通過' ? ' ok' : r.status === '退回' ? ' no' : ''), textContent: r.status }), el('b', { textContent: dayText(r.day) + ' ' + r.type }), el('div', { textContent: reqText(r) }),
-      r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null]);
-  });
+      r.rejectReason ? el('div', { cls: 'why', textContent: '退回原因：' + r.rejectReason }) : null, r.miss ? el('div', { cls: 'miss', textContent: r.miss }) : null]);
+  }), nm = j.requests.filter(function (r) { return r.miss; }).length;
   show(top, slip, forms, ME.state === '未確認' ? el('div', { cls: 'card', textContent: '主管還沒確認你的身分。打卡和申請會照記，公告欄和薪資條確認後會開放。' }) : '', placeCard(j),
-    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '我的打卡' }), a.length ? el('div', {}, a) : el('p', { cls: 'mut', textContent: '還沒有紀錄' })]),
-    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', style: 'margin-bottom:12px', textContent: '我的申請' }), b.length ? el('div', {}, b) : el('p', { cls: 'mut', textContent: '還沒有申請' })]));
+    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', textContent: '我的打卡' }), el('p', { cls: 'mut', textContent: '工時僅供參考，不會自動算薪' }), a.length ? el('div', {}, a) : el('p', { cls: 'mut', textContent: '還沒有紀錄' })]),
+    el('div', { cls: 'card' }, [el('h2', { cls: 'sec', style: 'margin-bottom:12px', textContent: '我的申請' }), nm ? el('p', { cls: 'miss', id: 'nmiss', textContent: '有 ' + nm + ' 筆沒有算進去，原因寫在下面' }) : null, b.length ? el('div', {}, b) : el('p', { cls: 'mut', textContent: '還沒有申請' })]));
   tick(clock, date); timer1 = setInterval(function () { tick(clock, date); }, 5000);
 }
 
@@ -466,7 +467,7 @@ function reviewView(j) {
     function b(t, cls) { return el('button', { cls: cls, textContent: t, on: function () { p.result = p.result === t ? '' : t; refresh(); } }); }
     var no = b('退回', 'red'), ok = b('通過', '');
     draw.push(function () { [[no, '退回', 'red'], [ok, '通過', '']].forEach(function (x) { var on = p.result === x[1]; x[0].className = x[2] + (on ? ' on2' : p.result ? ' dim' : ''); x[0].textContent = (on ? '✓ ' : '') + x[1]; }); why.hidden = p.result !== '退回'; });
-    return el('div', { cls: 'ri' }, [el('button', { cls: 'go', 'aria-label': '看申請卡', on: function () { ticket(r); } }, [el('div', {}, [el('b', {}, [tint(el('span', { cls: 'ty', textContent: r.type }), TYPEC[r.type]), dayText(r.day) + ' ' + reqText(r)]), r.reason ? el('div', { cls: 'rs', textContent: '原因：' + r.reason }) : null])]), el('div', { cls: 'bt' }, [no, ok]), why]);
+    return el('div', { cls: 'ri' }, [el('button', { cls: 'go', 'aria-label': '看申請卡', on: function () { ticket(r); } }, [el('div', {}, [el('b', {}, [tint(el('span', { cls: 'ty', textContent: r.type }), TYPEC[r.type]), dayText(r.day) + ' ' + reqText(r)]), r.reason ? el('div', { cls: 'rs', textContent: '原因：' + r.reason }) : null, r.miss ? el('div', { cls: 'miss', textContent: r.miss }) : null])]), el('div', { cls: 'bt' }, [no, ok]), why]);
   }
   var cards = groups.map(function (g) {
     return el('div', { cls: 'rv' }, [el('div', { cls: 'hd' }, [el('div', {}, [el('b', { textContent: g.r.name + '（' + g.items.length + ' 筆）' }), el('div', { cls: 'mut', textContent: g.r.store + (g.r.member ? '　' + g.r.member : '') })]),
@@ -484,7 +485,7 @@ function reviewView(j) {
       });
     });
   }
-  show.apply(null, [head('審核'), el('p', { cls: 'mut', style: 'margin:-8px 0 12px', textContent: groups.length + ' 位同仁，共 ' + j.items.length + ' 筆' })].concat(cards, [old, el('div', { cls: 'bar' }, [count, send])]));
+  show.apply(null, [head('審核'), el('p', { cls: 'mut', style: 'margin:-8px 0 12px', textContent: groups.length + ' 位同仁，共 ' + j.items.length + ' 筆。工時僅供參考，不會自動算薪' })].concat(cards, [old, el('div', { cls: 'bar' }, [count, send])]));
   refresh();
 }
 
